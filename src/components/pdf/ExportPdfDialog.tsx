@@ -37,6 +37,7 @@ export function ExportPdfDialog({ nodes, cables, zoneLines }: Props) {
   const [layout, setLayout] = useState<PdfLayout>("schematic");
   const [title, setTitle] = useState<TitleBlockInfo>(DEFAULT_TITLE_INFO);
   const [fileName, setFileName] = useState("bms-diagram");
+  const [detailed, setDetailed] = useState(true);
 
   const { exportPdf, offscreenNode, busy } = usePdfExport({ nodes, cables, zoneLines });
 
@@ -47,6 +48,7 @@ export function ExportPdfDialog({ nodes, cables, zoneLines }: Props) {
       layout,
       title,
       fileName,
+      detailed,
     };
     exportPdf(options);
     // Close the dialog optimistically — download will fire shortly.
@@ -85,6 +87,20 @@ export function ExportPdfDialog({ nodes, cables, zoneLines }: Props) {
               if (patch.layout) setLayout(patch.layout);
             }}
           />
+
+          <div className="flex items-center gap-2">
+            <input
+              id="detailed"
+              type="checkbox"
+              checked={detailed}
+              onChange={(e) => setDetailed(e.target.checked)}
+              className="h-4 w-4 rounded border-border"
+            />
+            <label htmlFor="detailed" className="text-[12px] text-foreground">
+              Detailed nodes
+              <span className="ml-1 text-muted-foreground">(render IO16 hardware appearance)</span>
+            </label>
+          </div>
 
           <Separator />
 

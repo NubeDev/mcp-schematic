@@ -4,13 +4,17 @@ import type Konva from "konva";
 import type { BmsNode, Cable, ZoneLine } from "../types";
 import { NODE_SIZES } from "../types";
 import { EquipmentNode } from "./EquipmentNode";
+import { IO16Node } from "./IO16Node";
+import { RubixComputeNode } from "./RC6";
 import { CableConnection } from "./CableConnection";
 import { ZoneLineShape } from "./ZoneLineShape";
 import { autoLayout } from "../hooks/auto-layout";
 
 interface Props {
-  selectedId: string | null;
+  selectedIds: Set<string>;
   onSelect: (id: string | null) => void;
+  onToggleSelect?: (id: string) => void;
+  onSelectAll?: () => void;
   /** Notifies parent when the working set changes (e.g. via drag). */
   onNodesChange?: (nodes: BmsNode[]) => void;
   /** Whether the surrounding shell is in dark mode — controls schematic ink. */
@@ -21,19 +25,27 @@ interface Props {
   cables?: Cable[];
   /** Zone guidelines (floor/level dividers). Owned by the parent. */
   zoneLines: ZoneLine[];
-  /** Update zone lines (e.g. after dragging). */
   onZonesChange: (zones: ZoneLine[]) => void;
-  /** Currently-selected zone, if any. */
   selectedZoneId?: string | null;
   onSelectZone?: (id: string | null) => void;
+  /** Called when a node is dropped — persist position. */
+  onNodeDragEnd?: (id: string, x: number, y: number) => void;
+  /** Called when a new cable is drawn port-to-port. */
+  onAddCable?: (from: { nodeId: string; portId: string }, to: { nodeId: string; portId: string }) => void;
+  /** Called to delete a cable (right-click or context). */
+  onDeleteCable?: (id: string) => void;
+  /** Called to delete selected nodes/cables via keyboard. */
+  onDeleteSelected?: () => void;
 }
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2.5;
 
 export function Canvas({
-  selectedId,
+  selectedIds,
   onSelect,
+  onToggleSelect,
+  onSelectAll,
   onNodesChange,
   dark,
   initialNodes,
@@ -42,10 +54,16 @@ export function Canvas({
   onZonesChange,
   selectedZoneId,
   onSelectZone,
+  onNodeDragEnd,
+  onAddCable,
+  onDeleteCable,
+  onDeleteSelected,
 }: Props) {
   const [nodes, setNodes] = useState<BmsNode[]>(initialNodes ?? []);
+  /** Pending cable source: { nodeId, portId } while user picks the second port. */
+  const [pendingCable, setPendingCable] = useState<{ nodeId: string; portId: string } | null>(null);
 
-  // Reset internal nodes when initialNodes changes (e.g. diagram switched)
+  // Reset internal nodes when initialNodes changes (e.g. from polling)
   useEffect(() => {
     setNodes(initialNodes ?? []);
   }, [initialNodes]);
@@ -55,6 +73,27 @@ export function Canvas({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
+
+  // Derive single selectedId for backward compat (e.g. cable highlighting)
+  const selectedId = selectedIds.size === 1 ? [...selectedIds][0] : null;
+
+  // Keyboard: Delete/Backspace to delete selected, Ctrl+A to select all
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Don't capture when typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedIds.size > 0) {
+        e.preventDefault();
+        onDeleteSelected?.();
+      }
+      if (e.key === "a" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        onSelectAll?.();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selectedIds, onDeleteSelected, onSelectAll]);
 
   /* Track container size — don't read window dimensions, the canvas
    * lives inside a resizable panel. */
@@ -76,6 +115,29 @@ export function Canvas({
   const handleDragMove = useCallback((id: string, x: number, y: number) => {
     setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, x, y } : n)));
   }, []);
+
+  const handleDragEnd = useCallback((id: string, x: number, y: number) => {
+    onNodeDragEnd?.(id, x, y);
+  }, [onNodeDragEnd]);
+
+  const handlePortClick = useCallback((nodeId: string, portId: string) => {
+    console.log("[Canvas] handlePortClick", { nodeId, portId, pendingCable });
+    if (!pendingCable) {
+      // First port selected
+      setPendingCable({ nodeId, portId });
+    } else {
+      // Second port selected — create cable if different node
+      if (pendingCable.nodeId !== nodeId) {
+        console.log("[Canvas] Creating cable", { from: pendingCable, to: { nodeId, portId } });
+        onAddCable?.(pendingCable, { nodeId, portId });
+      }
+      setPendingCable(null);
+    }
+  }, [pendingCable, onAddCable]);
+
+  const handleCableDelete = useCallback((id: string) => {
+    onDeleteCable?.(id);
+  }, [onDeleteCable]);
 
   const handleWheel = useCallback((e: Konva.KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();
@@ -106,6 +168,7 @@ export function Canvas({
       if (e.target === stageRef.current) {
         onSelect(null);
         onSelectZone?.(null);
+        setPendingCable(null); // cancel cable drawing on background click
       }
     },
     [onSelect, onSelectZone],
@@ -129,7 +192,9 @@ export function Canvas({
     }
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const n of nodes) {
-      const { w, h } = NODE_SIZES[n.type];
+      const { w: defaultW, h: defaultH } = NODE_SIZES[n.type];
+      const w = n.w ?? defaultW;
+      const h = n.h ?? defaultH;
       if (n.x < minX) minX = n.x;
       if (n.y < minY) minY = n.y;
       if (n.x + w > maxX) maxX = n.x + w;
@@ -189,8 +254,8 @@ export function Canvas({
               ))}
               {cables.map((cable) => {
                 const highlighted =
-                  cable.from.nodeId === selectedId ||
-                  cable.to.nodeId === selectedId;
+                  selectedIds.has(cable.from.nodeId) ||
+                  selectedIds.has(cable.to.nodeId);
                 return (
                   <CableConnection
                     key={cable.id}
@@ -198,30 +263,58 @@ export function Canvas({
                     nodes={nodes}
                     dark={dark}
                     highlighted={highlighted}
+                    onDelete={onDeleteCable ? () => handleCableDelete(cable.id) : undefined}
                   />
                 );
               })}
-              {nodes.map((node) => (
-                <EquipmentNode
+              {nodes.map((node) => {
+                const NodeComponent = node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : EquipmentNode;
+                return (
+                <NodeComponent
                   key={node.id}
                   node={node}
-                  selected={selectedId === node.id}
+                  selected={selectedIds.has(node.id)}
                   dark={dark}
                   onSelect={(id) => {
-                    onSelect(id);
-                    onSelectZone?.(null);
+                    if (!pendingCable) {
+                      onSelect(id);
+                      onSelectZone?.(null);
+                    }
                   }}
+                  onCtrlSelect={onToggleSelect}
                   onDragMove={handleDragMove}
-                />
-              ))}
+                  onDragEnd={handleDragEnd}
+                  onPortClick={onAddCable ? handlePortClick : undefined}
+                  portClickable={!!pendingCable || !!onAddCable}
+                />);
+              })}
             </Layer>
           </Stage>
         )}
       </div>
 
+      {/* Pending cable indicator */}
+      {pendingCable && (
+        <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md border border-blue-400/60 bg-blue-950/80 px-3 py-1.5 text-xs text-blue-200 backdrop-blur-sm">
+          Click a port on another device to complete the connection
+          <button
+            type="button"
+            className="pointer-events-auto ml-2 text-blue-400 underline"
+            onClick={() => setPendingCable(null)}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
       {/* Auto-layout button */}
       <button
-        onClick={() => setNodes(autoLayout(nodes, cables))}
+        onClick={() => {
+          const laid = autoLayout(nodes, cables);
+          setNodes(laid);
+          // Persist all new positions
+          for (const n of laid) onNodeDragEnd?.(n.id, n.x, n.y);
+        }}
         className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-md border border-border/60 bg-card/90 px-3 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:bg-accent hover:text-accent-foreground"
         title="Auto-layout: align nodes top-down"
       >

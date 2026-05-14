@@ -27,7 +27,9 @@ export type NodeType =
   | "panel"
   | "chiller"
   | "ahu"
-  | "vav";
+  | "vav"
+  | "io16"
+  | "rc6";
 
 export type DeviceStatus = "online" | "alarm" | "offline" | "maintenance";
 
@@ -50,6 +52,14 @@ export interface BmsNode {
   y: number;
   ports: Port[];
   points?: DevicePoint[];
+  /** Per-node accent color (hex). Falls back to theme default if absent. */
+  color?: string;
+  /** Custom icon name override. Derived from `type` if absent. */
+  icon?: string;
+  /** Per-node width override (canvas units). Falls back to NODE_SIZES if absent. */
+  w?: number;
+  /** Per-node height override (canvas units). Falls back to NODE_SIZES if absent. */
+  h?: number;
 }
 
 export interface Cable {
@@ -84,6 +94,8 @@ export interface ZoneLine {
   labelOffset?: number;
   /** Stroke style — defaults to "dashed". */
   style?: ZoneStyle;
+  /** Stroke width in pixels. Defaults to 1. */
+  strokeWidth?: number;
   /** Stroke / label color (hex). Falls back to a theme default if absent. */
   color?: string;
 }
@@ -149,6 +161,8 @@ export const NODE_SIZES: Record<NodeType, { w: number; h: number }> = {
   vav:        { w: 160, h: 96 },
   sensor:     { w: 160, h: 80 },
   actuator:   { w: 160, h: 80 },
+  io16:       { w: 220, h: 320 },
+  rc6:        { w: 250, h: 280 },
 };
 
 export const NODE_KIND_TAG: Record<NodeType, string> = {
@@ -161,6 +175,8 @@ export const NODE_KIND_TAG: Record<NodeType, string> = {
   chiller:    "CH",
   ahu:        "AHU",
   vav:        "VAV",
+  io16:       "IO16",
+  rc6:        "RC6",
 };
 
 export const NODE_TYPE_LABEL: Record<NodeType, string> = {
@@ -173,6 +189,8 @@ export const NODE_TYPE_LABEL: Record<NodeType, string> = {
   chiller:    "Chiller",
   ahu:        "Air Handler",
   vav:        "VAV Box",
+  io16:       "RUBIX iO 16",
+  rc6:        "RUBIX Compute",
 };
 
 /** Short monogram displayed inside the node card chip. */
@@ -186,6 +204,8 @@ export const NODE_MONOGRAM: Record<NodeType, string> = {
   chiller:    "CHL",
   ahu:        "AHU",
   vav:        "VAV",
+  io16:       "IO16",
+  rc6:        "RC6",
 };
 
 /** Accent colour used for the left stripe + selection ring per node type. */
@@ -199,4 +219,6 @@ export const NODE_ACCENT: Record<NodeType, string> = {
   chiller:    "#22d3ee",
   ahu:        "#c084fc",
   vav:        "#86efac",
+  io16:       "#14b8a6",
+  rc6:        "#2ca6a1",
 };

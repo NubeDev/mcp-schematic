@@ -124,6 +124,19 @@ pub fn component_catalog() -> Vec<ComponentDef> {
             ],
             supported_protocols: vec!["bacnet-mstp", "modbus"],
         },
+        ComponentDef {
+            node_type: "rc6", label: "RUBIX Compute", monogram: "RC6", accent: "#2ca6a1",
+            width: 250, height: 280,
+            default_ports: vec![
+                DefaultPort { id: "eth1", label: "ETH 1", side: "bottom", offset: 0.2, kind: "ethernet" },
+                DefaultPort { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.4, kind: "ethernet" },
+                DefaultPort { id: "rs485-1", label: "485-1", side: "bottom", offset: 0.6, kind: "rs485" },
+                DefaultPort { id: "rs485-2", label: "485-2", side: "bottom", offset: 0.8, kind: "rs485" },
+                DefaultPort { id: "sb1", label: "SB-1", side: "top", offset: 0.3, kind: "rs485" },
+                DefaultPort { id: "sb2", label: "SB-2", side: "top", offset: 0.7, kind: "rs485" },
+            ],
+            supported_protocols: vec!["bacnet-ip", "bacnet-mstp", "modbus"],
+        },
     ]
 }
 

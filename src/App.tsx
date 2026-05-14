@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   PanelLeft,
   PanelRight,
@@ -18,11 +19,32 @@ import { useDiagramApi } from "./hooks/use-diagram-api";
 import {
   PROTOCOL_COLORS,
   PROTOCOL_LABELS,
+  NODE_TYPE_LABEL,
+  NODE_KIND_TAG,
   type BmsNode,
   type Cable,
   type ZoneLine,
+  type NodeType,
+  type Port,
 } from "./types";
 import { cn } from "./lib/utils";
+
+/** Default ports for each node type, matching the backend component catalog. */
+const DEFAULT_PORTS: Record<NodeType, Port[]> = {
+  panel:      [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.3, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.7, kind: "ethernet" }],
+  switch:     [{ id: "uplink", label: "Uplink", side: "top", offset: 0.5, kind: "ethernet" }, { id: "p1", label: "Port 1", side: "bottom", offset: 0.25, kind: "ethernet" }, { id: "p2", label: "Port 2", side: "bottom", offset: 0.5, kind: "ethernet" }, { id: "p3", label: "Port 3", side: "bottom", offset: 0.75, kind: "ethernet" }],
+  router:     [{ id: "wan", label: "WAN", side: "top", offset: 0.5, kind: "ethernet" }, { id: "lan1", label: "LAN 1", side: "bottom", offset: 0.3, kind: "ethernet" }, { id: "lan2", label: "LAN 2", side: "bottom", offset: 0.7, kind: "ethernet" }],
+  controller: [{ id: "ip-in", label: "BACnet IP", side: "top", offset: 0.5, kind: "ethernet" }, { id: "mstp1", label: "MS/TP 1", side: "bottom", offset: 0.3, kind: "rs485" }, { id: "mstp2", label: "MS/TP 2", side: "bottom", offset: 0.7, kind: "rs485" }],
+  chiller:    [{ id: "comm", label: "Comm", side: "top", offset: 0.5, kind: "rs485" }],
+  ahu:        [{ id: "comm", label: "MS/TP", side: "top", offset: 0.5, kind: "rs485" }],
+  vav:        [{ id: "comm", label: "MS/TP", side: "top", offset: 0.5, kind: "rs485" }],
+  sensor:     [{ id: "comm", label: "Input", side: "top", offset: 0.5, kind: "io" }],
+  actuator:   [{ id: "comm", label: "Output", side: "top", offset: 0.5, kind: "io" }],
+  io16:       [{ id: "rs485-1", label: "RS485", side: "left", offset: 0.4, kind: "rs485" }, { id: "rs485-2", label: "RS485", side: "right", offset: 0.4, kind: "rs485" }, { id: "eth", label: "ETH", side: "left", offset: 0.55, kind: "ethernet" }],
+  rc6:        [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.2, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.4, kind: "ethernet" }, { id: "rs485-1", label: "485-1", side: "bottom", offset: 0.6, kind: "rs485" }, { id: "rs485-2", label: "485-2", side: "bottom", offset: 0.8, kind: "rs485" }, { id: "sb1", label: "SB-1", side: "top", offset: 0.3, kind: "rs485" }, { id: "sb2", label: "SB-2", side: "top", offset: 0.7, kind: "rs485" }],
+};
+
+let _addCounter = 0;
 
 function ChromeButton({
   active,
@@ -81,6 +103,9 @@ function ProtocolLegend() {
 }
 
 export default function App() {
+  const { diagramId: urlDiagramId } = useParams<{ diagramId?: string }>();
+  const navigate = useNavigate();
+
   const {
     diagram,
     diagrams,
@@ -90,10 +115,16 @@ export default function App() {
     deleteDiagram,
     renameDiagram,
     updateNodePosition,
+    updateNode,
+    updateZoneLines,
+    addNode,
+    deleteNode,
+    addCable,
+    deleteCable,
     refresh,
-  } = useDiagramApi();
+  } = useDiagramApi(urlDiagramId);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -104,8 +135,38 @@ export default function App() {
   const zoneLines: ZoneLine[] = diagram?.zoneLines ?? [];
   const activeId = diagram?.id ?? null;
 
+  // Helper: single selected ID (for properties panel etc.)
+  const selectedId = selectedIds.size === 1 ? [...selectedIds][0] : null;
+
+  // Sync active diagram → URL when the hook loads a diagram that differs from the URL
+  // (e.g. landing on "/" with no param, or backend has a different active diagram)
+  useEffect(() => {
+    if (activeId && activeId !== urlDiagramId) {
+      navigate(`/${encodeURIComponent(activeId)}`, { replace: true });
+    }
+  }, [activeId, urlDiagramId, navigate]);
+
+  // Wrap switchDiagram to also update URL
+  const handleSwitchDiagram = useCallback(async (id: string) => {
+    await switchDiagram(id);
+    navigate(`/${encodeURIComponent(id)}`, { replace: true });
+  }, [switchDiagram, navigate]);
+
+  // Wrap createDiagram to navigate to the new diagram
+  const handleCreateDiagram = useCallback(async (name: string) => {
+    const meta = await createDiagram(name);
+    if (meta) navigate(`/${encodeURIComponent(meta.id)}`, { replace: true });
+    return meta;
+  }, [createDiagram, navigate]);
+
+  // Wrap deleteDiagram to go to root if active was deleted
+  const handleDeleteDiagram = useCallback(async (id: string) => {
+    await deleteDiagram(id);
+    if (id === activeId) navigate("/", { replace: true });
+  }, [deleteDiagram, activeId, navigate]);
+
   // Clear selection when diagram changes
-  useEffect(() => { setSelectedId(null); setSelectedZoneId(null); }, [activeId]);
+  useEffect(() => { setSelectedIds(new Set()); setSelectedZoneId(null); }, [activeId]);
 
   const selectedNode = nodes.find((n) => n.id === selectedId);
 
@@ -178,17 +239,32 @@ export default function App() {
               <DiagramsPanel
                 diagrams={diagrams}
                 activeId={activeId}
-                onSwitch={switchDiagram}
-                onCreate={createDiagram}
+                onSwitch={handleSwitchDiagram}
+                onCreate={handleCreateDiagram}
                 onRename={renameDiagram}
-                onDelete={deleteDiagram}
+                onDelete={handleDeleteDiagram}
               />
               <NodeList
                 nodes={nodes}
                 selectedId={selectedId}
                 onSelect={(id) => {
-                  setSelectedId(id);
+                  setSelectedIds(new Set([id]));
                   setSelectedZoneId(null);
+                }}
+                onAddNode={(type) => {
+                  _addCounter++;
+                  const tag = `${NODE_KIND_TAG[type]}-NEW-${_addCounter}`;
+                  addNode({
+                    type,
+                    label: `New ${NODE_TYPE_LABEL[type]}`,
+                    tag,
+                    model: "",
+                    address: "",
+                    status: "offline" as const,
+                    x: 200 + (_addCounter % 5) * 60,
+                    y: 200 + Math.floor(_addCounter / 5) * 60,
+                    ports: DEFAULT_PORTS[type].map((p) => ({ ...p, id: `${tag}-${p.id}` })),
+                  } as Omit<BmsNode, "id">);
                 }}
               />
               <ZonesPanel
@@ -196,30 +272,55 @@ export default function App() {
                 selectedId={selectedZoneId}
                 onSelect={(id) => {
                   setSelectedZoneId(id);
-                  if (id) setSelectedId(null);
+                  if (id) setSelectedIds(new Set());
                 }}
-                onChange={() => { /* zones persisted via API polling */ }}
+                onChange={updateZoneLines}
               />
             </aside>
           )}
 
           <main className="relative flex min-w-0 flex-1">
-            <Canvas
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              initialNodes={nodes}
-              cables={cables}
-              dark={dark}
-              zoneLines={zoneLines}
-              onZonesChange={() => { /* zones persisted via API polling */ }}
-              selectedZoneId={selectedZoneId}
-              onSelectZone={setSelectedZoneId}
-            />
+            {activeId ? (
+              <Canvas
+                key={activeId}
+                selectedIds={selectedIds}
+                onSelect={(id) => setSelectedIds(id ? new Set([id]) : new Set())}
+                onToggleSelect={(id) => setSelectedIds((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(id)) next.delete(id); else next.add(id);
+                  return next;
+                })}
+                onSelectAll={() => setSelectedIds(new Set(nodes.map((n) => n.id)))}
+                onDeleteSelected={async () => {
+                  const ids = [...selectedIds];
+                  const cablesToDelete = cables.filter((c) =>
+                    selectedIds.has(c.from.nodeId) || selectedIds.has(c.to.nodeId)
+                  );
+                  for (const c of cablesToDelete) await deleteCable(c.id);
+                  for (const id of ids) await deleteNode(id);
+                  setSelectedIds(new Set());
+                }}
+                initialNodes={nodes}
+                cables={cables}
+                dark={dark}
+                zoneLines={zoneLines}
+                onZonesChange={updateZoneLines}
+                selectedZoneId={selectedZoneId}
+                onSelectZone={setSelectedZoneId}
+                onNodeDragEnd={updateNodePosition}
+                onAddCable={(from, to) => addCable({ from, to, protocol: "bacnet-ip" })}
+                onDeleteCable={deleteCable}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                Connecting…
+              </div>
+            )}
           </main>
 
           {rightOpen && (
             <aside className="flex w-[280px] shrink-0 flex-col border-l border-border/60 bg-sidebar text-sidebar-foreground">
-              <NodeDetails node={selectedNode} />
+              <NodeDetails node={selectedNode} onDelete={(id) => { console.log("[App] Delete node", id); deleteNode(id); setSelectedIds(new Set()); }} onUpdate={updateNode} />
             </aside>
           )}
         </div>
@@ -230,6 +331,14 @@ export default function App() {
             <span>
               {nodes.length} nodes · {cables.length} cables
             </span>
+            {selectedIds.size > 1 && (
+              <>
+                <span className="opacity-50">·</span>
+                <span className="text-foreground/80">
+                  {selectedIds.size} selected
+                </span>
+              </>
+            )}
             {selectedNode && (
               <>
                 <span className="opacity-50">·</span>

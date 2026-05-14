@@ -13,6 +13,11 @@ impl BmsMcpServer {
         INSTRUCTIONS.to_string()
     }
 
+    #[tool(description = "Get skills — pre-built workflows and step-by-step recipes for common BMS diagram tasks. Call this to learn how to efficiently accomplish specific goals. This file is user-editable on disk.")]
+    pub fn get_skills(&self) -> String {
+        super::skills::load_skills()
+    }
+
     #[tool(description = "List all available component types (node types with sizes, default ports, supported protocols), cable protocols, port kinds, and device statuses. Use this to discover what you can place on a diagram.")]
     pub fn list_components(&self) -> String {
         serde_json::to_string_pretty(&crate::catalog::full_catalog_json()).unwrap()
@@ -160,7 +165,7 @@ impl BmsMcpServer {
         }
     }
 
-    #[tool(description = "Add a BMS equipment node to the active diagram. Types: controller, sensor, actuator, switch, router, panel, chiller, ahu, vav. ports_json is a JSON array like [{\"id\":\"p1\",\"label\":\"ETH\",\"side\":\"bottom\",\"offset\":0.5}]")]
+    #[tool(description = "Add a BMS equipment node to the active diagram. Types: controller, sensor, actuator, switch, router, panel, chiller, ahu, vav, io16, rc6. ports_json is a JSON array like [{\"id\":\"p1\",\"label\":\"ETH\",\"side\":\"bottom\",\"offset\":0.5}]")]
     pub fn add_node(
         &self,
         #[tool(param)]
@@ -183,7 +188,7 @@ impl BmsMcpServer {
         let ports: Vec<Port> = ports_json
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
-        let node = BmsNode { id: id.clone(), node_type, label, x, y, ports };
+        let node = BmsNode { id: id.clone(), node_type, label, x, y, ports, extra: Default::default() };
         let mut state = self.state.write().unwrap();
         match state.active_mut() {
             Some(d) => { d.state.nodes.push(node); json!({ "ok": true, "id": id }).to_string() }
@@ -298,6 +303,61 @@ impl BmsMcpServer {
         }
     }
 
+    #[tool(description = "Update one or more fields on a node in the active diagram. Any unspecified field is left unchanged. Use this to set appearance (color, icon) or metadata (tag, model, address, status). To move a node use move_node; to rename use rename_node (or pass `label` here).")]
+    pub fn update_node(
+        &self,
+        #[tool(param)]
+        #[schemars(description = "Node ID to update")]
+        node_id: String,
+        #[tool(param)]
+        #[schemars(description = "New display label")]
+        label: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Short identifier tag, e.g. 'DDC-04'")]
+        tag: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Equipment model string, e.g. 'Rubix-Compute-5'")]
+        model: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Network or bus address, e.g. '192.168.1.10' or 'MS/TP 12'")]
+        address: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Device status: online | alarm | offline | maintenance")]
+        status: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Per-node accent color as a hex string, e.g. '#3b82f6'. Pass an empty string to clear the override and fall back to the type's default.")]
+        color: Option<String>,
+        #[tool(param)]
+        #[schemars(description = "Icon name override (lucide icon name, e.g. 'Server', 'Cpu', 'Thermometer'). Pass an empty string to clear and fall back to the type's default.")]
+        icon: Option<String>,
+    ) -> String {
+        let mut state = self.state.write().unwrap();
+        let d = match state.active_mut() { Some(d) => d, None => return json!({ "error": "no active diagram" }).to_string() };
+        let node = match d.state.nodes.iter_mut().find(|n| n.id == node_id) {
+            Some(n) => n,
+            None => return json!({ "error": "node not found" }).to_string(),
+        };
+        if let Some(v) = label { node.label = v; }
+        // String fields stored in `extra`. Empty string clears the override.
+        for (key, val) in [
+            ("tag", tag),
+            ("model", model),
+            ("address", address),
+            ("status", status),
+            ("color", color),
+            ("icon", icon),
+        ] {
+            if let Some(s) = val {
+                if s.is_empty() {
+                    node.extra.remove(key);
+                } else {
+                    node.extra.insert(key.to_string(), json!(s));
+                }
+            }
+        }
+        json!({ "ok": true }).to_string()
+    }
+
     #[tool(description = "Rename a node in the active diagram")]
     pub fn rename_node(
         &self,
@@ -357,7 +417,9 @@ impl BmsMcpServer {
             orientation,
             position,
             label,
+            label_offset: None,
             style,
+            stroke_width: None,
             color,
         };
         let mut state = self.state.write().unwrap();

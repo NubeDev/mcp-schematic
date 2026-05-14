@@ -10,7 +10,9 @@ export function portPosition(
   node: BmsNode,
   port: Port,
 ): { x: number; y: number } {
-  const { w, h } = NODE_SIZES[node.type];
+  const defaults = NODE_SIZES[node.type];
+  const w = node.w ?? defaults.w;
+  const h = node.h ?? defaults.h;
   switch (port.side) {
     case "top":
       return { x: node.x + w * port.offset, y: node.y - PIN_OFFSET };

@@ -11,6 +11,7 @@ import {
   Gauge,
   Search,
   ChevronRight,
+  Plus,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { BmsNode, NodeType } from "../../types";
@@ -27,12 +28,15 @@ const TYPE_ICONS: Record<NodeType, LucideIcon> = {
   chiller:    Snowflake,
   ahu:        Wind,
   vav:        Gauge,
+  io16:       Cpu,
+  rc6:        Cpu,
 };
 
 interface Props {
   nodes: BmsNode[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onAddNode?: (type: NodeType) => void;
 }
 
 /** Group nodes by type — keeps the list scannable as the diagram grows. */
@@ -40,7 +44,7 @@ function group(nodes: BmsNode[]): Array<[NodeType, BmsNode[]]> {
   const order: NodeType[] = [
     "panel", "switch", "router", "controller",
     "ahu", "vav", "chiller",
-    "sensor", "actuator",
+    "sensor", "actuator", "io16",
   ];
   const map = new Map<NodeType, BmsNode[]>();
   for (const n of nodes) {
@@ -51,8 +55,9 @@ function group(nodes: BmsNode[]): Array<[NodeType, BmsNode[]]> {
   return order.filter((t) => map.has(t)).map((t) => [t, map.get(t)!]);
 }
 
-export function NodeList({ nodes, selectedId, onSelect }: Props) {
+export function NodeList({ nodes, selectedId, onSelect, onAddNode }: Props) {
   const [query, setQuery] = useState("");
+  const [showAddMenu, setShowAddMenu] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,9 +76,44 @@ export function NodeList({ nodes, selectedId, onSelect }: Props) {
         <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
           Equipment
         </span>
-        <span className="text-[11px] tabular-nums text-muted-foreground/70">
-          {filtered.length}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">
+            {filtered.length}
+          </span>
+          {onAddNode && (
+            <div className="relative">
+              <button
+                type="button"
+                title="Add equipment"
+                onClick={() => setShowAddMenu((v) => !v)}
+                className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+              >
+                <Plus size={14} />
+              </button>
+              {showAddMenu && (
+                <div className="absolute right-0 top-full z-50 mt-1 w-44 rounded-md border border-border bg-popover py-1 shadow-lg">
+                  {([
+                    "panel", "switch", "router", "controller",
+                    "ahu", "vav", "chiller", "sensor", "actuator", "io16", "rc6",
+                  ] as NodeType[]).map((t) => {
+                    const Icon = TYPE_ICONS[t];
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-1.5 text-[12px] text-popover-foreground hover:bg-accent"
+                        onClick={() => { onAddNode(t); setShowAddMenu(false); }}
+                      >
+                        <Icon size={13} strokeWidth={1.75} className="text-muted-foreground" />
+                        {NODE_TYPE_LABEL[t]}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Search */}

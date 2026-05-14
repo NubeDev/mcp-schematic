@@ -8,6 +8,11 @@ pub struct Port {
     pub offset: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// Preserve any extra fields from the frontend.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -19,6 +24,9 @@ pub struct BmsNode {
     pub x: f64,
     pub y: f64,
     pub ports: Vec<Port>,
+    /// Preserve any extra fields (tag, model, address, status, points, etc.)
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -51,9 +59,15 @@ pub struct ZoneLine {
     pub position: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
+    /// Label position along the line as 0..1 ratio.
+    #[serde(skip_serializing_if = "Option::is_none", rename = "labelOffset")]
+    pub label_offset: Option<f64>,
     /// "dashed" | "dotted" | "solid". Defaults to dashed when omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<String>,
+    /// Stroke width in pixels. Defaults to 1 when omitted.
+    #[serde(skip_serializing_if = "Option::is_none", rename = "strokeWidth")]
+    pub stroke_width: Option<f64>,
     /// Hex color for stroke + label border. Theme default if omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,

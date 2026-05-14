@@ -1,4 +1,5 @@
 pub mod instructions;
+pub mod skills;
 mod tools;
 
 use crate::state::SharedState;

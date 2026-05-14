@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -5,7 +6,9 @@ import {
   ArrowUp,
   Inbox,
   Network,
+  Palette,
   Tag,
+  Trash2,
   Wrench,
   Activity,
 } from "lucide-react";
@@ -19,6 +22,8 @@ import {
 
 interface Props {
   node: BmsNode | undefined;
+  onDelete?: (id: string) => void;
+  onUpdate?: (id: string, patch: Partial<BmsNode>) => void;
 }
 
 const SIDE_ICON: Record<Side, typeof ArrowUp> = {
@@ -60,6 +65,59 @@ function Field({
         className={`min-w-0 truncate ${mono ? "font-mono text-[11.5px]" : ""} text-foreground/90`}
       >
         {value}
+      </span>
+    </div>
+  );
+}
+
+function EditableField({
+  label,
+  value,
+  onCommit,
+  mono = true,
+}: {
+  label: string;
+  value: string;
+  onCommit: (value: string) => void;
+  mono?: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  const commit = () => {
+    setEditing(false);
+    if (draft !== value) onCommit(draft);
+  };
+
+  if (editing) {
+    return (
+      <div className="grid grid-cols-[88px_1fr] items-baseline gap-3 py-[3px] text-[12px]">
+        <span className="text-muted-foreground">{label}</span>
+        <input
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") setEditing(false);
+          }}
+          className={`min-w-0 rounded border border-border bg-background px-1 text-foreground outline-none focus:border-ring/60 focus:ring-1 focus:ring-ring/30 ${mono ? "font-mono text-[11.5px]" : "text-[12px]"}`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="grid grid-cols-[88px_1fr] items-baseline gap-3 py-[3px] text-[12px] cursor-pointer group/field"
+      onDoubleClick={() => { setDraft(value); setEditing(true); }}
+    >
+      <span className="text-muted-foreground">{label}</span>
+      <span
+        className={`min-w-0 truncate ${mono ? "font-mono text-[11.5px]" : ""} text-foreground/90 group-hover/field:text-foreground`}
+      >
+        {value || <span className="text-muted-foreground/50">—</span>}
       </span>
     </div>
   );
@@ -125,7 +183,7 @@ function PointRow({ p }: { p: DevicePoint }) {
   );
 }
 
-export function NodeDetails({ node }: Props) {
+export function NodeDetails({ node, onDelete, onUpdate }: Props) {
   if (!node) {
     return (
       <div className="flex h-full flex-col">
@@ -155,10 +213,20 @@ export function NodeDetails({ node }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Panel header */}
-      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-3">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border/60 px-3">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Properties
         </span>
+        {onDelete && (
+          <button
+            type="button"
+            title="Delete node"
+            onClick={() => onDelete(node.id)}
+            className="rounded p-0.5 text-muted-foreground hover:text-destructive"
+          >
+            <Trash2 size={13} />
+          </button>
+        )}
       </div>
 
       {/* Identity block */}
@@ -186,8 +254,9 @@ export function NodeDetails({ node }: Props) {
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
         <Header icon={<Tag size={11} strokeWidth={1.75} />} label="Identity" />
         <div className="px-3 pb-3">
-          <Field label="Tag" value={node.tag} />
-          <Field label="Model" value={node.model} mono={false} />
+          <EditableField label="Label" value={node.label} onCommit={(v) => onUpdate?.(node.id, { label: v })} />
+          <EditableField label="Tag" value={node.tag} onCommit={(v) => onUpdate?.(node.id, { tag: v })} />
+          <EditableField label="Model" value={node.model} onCommit={(v) => onUpdate?.(node.id, { model: v })} mono={false} />
           <Field label="Type" value={NODE_TYPE_LABEL[node.type]} mono={false} />
           <Field label="ID" value={node.id} />
         </div>
@@ -198,11 +267,40 @@ export function NodeDetails({ node }: Props) {
           label="Network"
         />
         <div className="px-3 pb-3">
-          <Field label="Address" value={node.address} />
+          <EditableField label="Address" value={node.address} onCommit={(v) => onUpdate?.(node.id, { address: v })} />
           <Field
             label="Position"
             value={`${Math.round(node.x)}, ${Math.round(node.y)}`}
           />
+        </div>
+
+        <div className="border-t border-border/60" />
+        <Header
+          icon={<Palette size={11} strokeWidth={1.75} />}
+          label="Appearance"
+        />
+        <div className="px-3 pb-3">
+          <div className="grid grid-cols-[88px_1fr] items-center gap-3 py-[3px] text-[12px]">
+            <span className="text-muted-foreground">Color</span>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={node.color ?? "#1e293b"}
+                onChange={(e) => onUpdate?.(node.id, { color: e.target.value })}
+                className="h-6 w-7 cursor-pointer rounded border border-border bg-background"
+              />
+              {node.color && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate?.(node.id, { color: undefined })}
+                  className="text-[10px] text-muted-foreground hover:text-foreground"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+          <EditableField label="Icon" value={node.icon ?? ""} onCommit={(v) => onUpdate?.(node.id, { icon: v || undefined })} mono={false} />
         </div>
 
         <div className="border-t border-border/60" />

@@ -13,7 +13,14 @@ interface Props {
   /** Light if false (paper), dark if true (negative blueprint). */
   dark: boolean;
   onSelect: (id: string) => void;
+  /** Ctrl+click to toggle multi-select. */
+  onCtrlSelect?: (id: string) => void;
   onDragMove: (id: string, x: number, y: number) => void;
+  onDragEnd?: (id: string, x: number, y: number) => void;
+  /** Called when a port circle is clicked — for cable creation. */
+  onPortClick?: (nodeId: string, portId: string) => void;
+  /** When true, ports are rendered as interactive (highlighted) for cable connection. */
+  portClickable?: boolean;
 }
 
 /* Theme-bound color sets. Keep them resolved up front so Konva doesn't
@@ -69,13 +76,23 @@ export function EquipmentNode({
   selected,
   dark,
   onSelect,
+  onCtrlSelect,
   onDragMove,
+  onDragEnd,
+  onPortClick,
+  portClickable = false,
 }: Props) {
   const C = dark ? DARK : LIGHT;
-  const { w, h } = NODE_SIZES[node.type];
+  const { w: defaultW, h: defaultH } = NODE_SIZES[node.type];
+  const w = node.w ?? defaultW;
+  const h = node.h ?? defaultH;
 
   const handleDragMove = (e: Konva.KonvaEventObject<DragEvent>) => {
     onDragMove(node.id, e.target.x(), e.target.y());
+  };
+
+  const handleDragEnd = (e: Konva.KonvaEventObject<DragEvent>) => {
+    onDragEnd?.(node.id, e.target.x(), e.target.y());
   };
 
   const status = STATUS_COLOR[node.status];
@@ -86,7 +103,14 @@ export function EquipmentNode({
       y={node.y}
       draggable
       onDragMove={handleDragMove}
-      onClick={() => onSelect(node.id)}
+      onDragEnd={handleDragEnd}
+      onClick={(e) => {
+        if (e.evt.ctrlKey || e.evt.metaKey) {
+          onCtrlSelect?.(node.id);
+        } else {
+          onSelect(node.id);
+        }
+      }}
       onTap={() => onSelect(node.id)}
     >
       {/* Selection halo — drawn outside, doesn't shift geometry */}
@@ -201,28 +225,44 @@ export function EquipmentNode({
         wrap="none"
       />
 
-      {/* Port pins — tiny tick + circle outside the body so cables visibly
-       *  connect to a physical-looking terminal */}
+      {/* Port pins */}
       {node.ports.map((port) => {
         const p = portXY(port, w, h);
         const dx = port.side === "left" ? -8 : port.side === "right" ? 8 : 0;
         const dy = port.side === "top" ? -8 : port.side === "bottom" ? 8 : 0;
+        const isClickable = portClickable && !!onPortClick;
         return (
-          <Group key={port.id} listening={false}>
+          <Group
+            key={port.id}
+            listening={isClickable}
+            onClick={isClickable ? (e) => { e.cancelBubble = true; onPortClick!(node.id, port.id); } : undefined}
+            onTap={isClickable ? (e) => { e.cancelBubble = true; onPortClick!(node.id, port.id); } : undefined}
+          >
             <Line
               points={[p.x, p.y, p.x + dx, p.y + dy]}
               stroke={C.border}
               strokeWidth={1}
             />
+            {/* Invisible larger hit area for easier clicking */}
+            {isClickable && (
+              <Rect
+                x={p.x + dx - 12}
+                y={p.y + dy - 12}
+                width={24}
+                height={24}
+                fill="transparent"
+              />
+            )}
             <Rect
-              x={p.x + dx - 3}
-              y={p.y + dy - 3}
-              width={6}
-              height={6}
-              cornerRadius={3}
-              fill={C.port}
-              stroke={C.portRing}
-              strokeWidth={1}
+              x={p.x + dx - 4}
+              y={p.y + dy - 4}
+              width={8}
+              height={8}
+              cornerRadius={4}
+              fill={isClickable ? C.selection : C.port}
+              stroke={isClickable ? C.selection : C.portRing}
+              strokeWidth={isClickable ? 2 : 1}
+              listening={false}
             />
           </Group>
         );

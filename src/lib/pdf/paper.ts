@@ -31,6 +31,8 @@ export interface PdfExportOptions {
   title: TitleBlockInfo;
   /** File name without extension. */
   fileName: string;
+  /** When true, render IO16 nodes with their detailed hardware appearance. */
+  detailed?: boolean;
 }
 
 export const DEFAULT_TITLE_INFO: TitleBlockInfo = {
@@ -38,7 +40,7 @@ export const DEFAULT_TITLE_INFO: TitleBlockInfo = {
   drawing: "Network Topology",
   drawingNo: "BMS-001",
   revision: "A",
-  date: new Date().toISOString().slice(0, 10),
+  date: new Date().toISOString().slice(0, 10),  // YYYY-MM-DD
   drawnBy: "",
   scale: "NTS",
 };

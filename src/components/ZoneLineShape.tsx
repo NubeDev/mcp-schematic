@@ -161,7 +161,7 @@ export function ZoneLineShape({
         <Line
           points={linePoints}
           stroke={stroke}
-          strokeWidth={selected ? 1.75 : 1}
+          strokeWidth={(zone.strokeWidth ?? 1) + (selected ? 0.75 : 0)}
           dash={dash}
           listening={false}
         />

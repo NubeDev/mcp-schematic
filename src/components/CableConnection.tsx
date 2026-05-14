@@ -10,6 +10,8 @@ interface Props {
   dark: boolean;
   /** Highlight the cable when one of its endpoints is selected. */
   highlighted: boolean;
+  /** Called on right-click to delete the cable. */
+  onDelete?: () => void;
 }
 
 const CORNER_R = 6;
@@ -109,7 +111,7 @@ function midpoint(
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
-export function CableConnection({ cable, nodes, dark, highlighted }: Props) {
+export function CableConnection({ cable, nodes, dark, highlighted, onDelete }: Props) {
   const fromNode = nodes.find((n) => n.id === cable.from.nodeId);
   const toNode = nodes.find((n) => n.id === cable.to.nodeId);
   if (!fromNode || !toNode) return null;
@@ -133,7 +135,20 @@ export function CableConnection({ cable, nodes, dark, highlighted }: Props) {
   const chipStroke = color;
 
   return (
-    <Group listening={false}>
+    <Group
+      listening={!!onDelete}
+      onContextMenu={onDelete ? (e) => { e.evt.preventDefault(); onDelete(); } : undefined}
+    >
+      {/* Invisible wide hit area so thin cables are easy to right-click */}
+      {onDelete && (
+        <Path
+          data={d}
+          stroke="transparent"
+          strokeWidth={12}
+          lineCap="round"
+          lineJoin="round"
+        />
+      )}
       <Path
         data={d}
         stroke={color}
@@ -142,6 +157,7 @@ export function CableConnection({ cable, nodes, dark, highlighted }: Props) {
         lineCap="round"
         lineJoin="round"
         opacity={highlighted ? 1 : 0.95}
+        listening={false}
       />
       {/* Endpoint dots inside the port pin so the join looks intentional */}
       <Circle x={p1.x} y={p1.y} radius={2} fill={color} />

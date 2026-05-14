@@ -73,6 +73,7 @@ Or if using the compiled binary:
             "endpoints": [
                 { "method": "GET",    "path": "/info",              "description": "This endpoint — full server info for AI agents" },
                 { "method": "GET",    "path": "/api/components",    "description": "Component catalog: node types, protocols, port kinds, statuses" },
+                { "method": "GET",    "path": "/api/skills",        "description": "Skills: pre-built workflows and recipes for common tasks" },
                 { "method": "GET",    "path": "/api/diagrams",      "description": "List all diagrams [{id, name}]" },
                 { "method": "POST",   "path": "/api/diagrams",      "description": "Create diagram. Body: {name: string}. Returns {id, name}" },
                 { "method": "GET",    "path": "/api/diagrams/:id",  "description": "Get a specific diagram by ID (full state)" },
@@ -85,7 +86,7 @@ Or if using the compiled binary:
                 { "method": "GET",    "path": "/api/nodes",         "description": "List nodes in active diagram" },
                 { "method": "POST",   "path": "/api/nodes",         "description": "Add node. Body: BmsNode (id can be empty for auto-gen)" },
                 { "method": "GET",    "path": "/api/nodes/:id",     "description": "Get a node by ID" },
-                { "method": "PATCH",  "path": "/api/nodes/:id",     "description": "Update node fields. Body: {x?, y?, label?, type?}" },
+                { "method": "PATCH",  "path": "/api/nodes/:id",     "description": "Update node fields. Body: {x?, y?, label?, type?, tag?, model?, address?, status?, color?, icon?}" },
                 { "method": "DELETE", "path": "/api/nodes/:id",     "description": "Delete node (also removes connected cables)" },
                 { "method": "GET",    "path": "/api/cables",        "description": "List cables in active diagram" },
                 { "method": "POST",   "path": "/api/cables",        "description": "Add cable. Body: Cable (id can be empty for auto-gen)" },
@@ -95,6 +96,7 @@ Or if using the compiled binary:
 
         "mcp_tools": [
             { "name": "get_instructions",     "description": "Full data model, layout guidelines, and examples" },
+            { "name": "get_skills",           "description": "Pre-built workflows and recipes for common BMS diagram tasks" },
             { "name": "list_components",       "description": "Available node types, protocols, port kinds, statuses with defaults" },
             { "name": "list_diagrams",         "description": "List all diagrams" },
             { "name": "create_diagram",        "description": "Create a new empty diagram" },
@@ -109,6 +111,7 @@ Or if using the compiled binary:
             { "name": "move_node",             "description": "Move a node to new position" },
             { "name": "remove_node",           "description": "Remove node and its cables" },
             { "name": "rename_node",           "description": "Rename a node" },
+            { "name": "update_node",           "description": "Update node fields: label, tag, model, address, status, color, icon" },
             { "name": "add_cable",             "description": "Connect two ports with a cable" },
             { "name": "remove_cable",          "description": "Remove a cable" },
             { "name": "clear_diagram",         "description": "Remove all nodes and cables from active diagram" },

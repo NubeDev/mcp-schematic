@@ -257,6 +257,22 @@ export function ZonesPanel({ zones, selectedId, onSelect, onChange }: Props) {
                         className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
                       />
                     </div>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70">
+                      W
+                    </span>
+                    <input
+                      type="number"
+                      aria-label="Stroke width"
+                      min={0.5}
+                      max={8}
+                      step={0.5}
+                      value={zone.strokeWidth ?? 1}
+                      onChange={(e) =>
+                        updateZone(zone.id, { strokeWidth: parseFloat(e.target.value) || 1 })
+                      }
+                      onClick={(e) => e.stopPropagation()}
+                      className="h-6 w-12 rounded border border-border bg-background px-1 text-[11px] text-foreground outline-none focus:border-ring/60"
+                    />
                     <input
                       type="color"
                       aria-label="Zone color"

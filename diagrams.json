@@ -1,0 +1,532 @@
+{
+  "active_id": "c6bd0f76-6d8a-430a-8d78-0e672436b2f2",
+  "diagrams": {
+    "c6bd0f76-6d8a-430a-8d78-0e672436b2f2": {
+      "id": "c6bd0f76-6d8a-430a-8d78-0e672436b2f2",
+      "name": "Test Diagram (10 nodes)",
+      "nodes": [
+        {
+          "id": "srv-1",
+          "type": "panel",
+          "label": "BMS Server",
+          "x": 600.0,
+          "y": 40.0,
+          "ports": [
+            {
+              "id": "srv-e1",
+              "label": "ETH 1",
+              "side": "bottom",
+              "offset": 0.5,
+              "kind": "ethernet"
+            }
+          ]
+        },
+        {
+          "id": "sw-1",
+          "type": "switch",
+          "label": "Core Switch",
+          "x": 600.0,
+          "y": 200.0,
+          "ports": [
+            {
+              "id": "sw-up",
+              "label": "Uplink",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "ethernet"
+            },
+            {
+              "id": "sw-p1",
+              "label": "Port 1",
+              "side": "bottom",
+              "offset": 0.25,
+              "kind": "ethernet"
+            },
+            {
+              "id": "sw-p2",
+              "label": "Port 2",
+              "side": "bottom",
+              "offset": 0.5,
+              "kind": "ethernet"
+            },
+            {
+              "id": "sw-p3",
+              "label": "Port 3",
+              "side": "bottom",
+              "offset": 0.75,
+              "kind": "ethernet"
+            }
+          ]
+        },
+        {
+          "id": "ddc-1",
+          "type": "controller",
+          "label": "DDC Controller 1",
+          "x": 300.0,
+          "y": 400.0,
+          "ports": [
+            {
+              "id": "ddc1-in",
+              "label": "BACnet IP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "ethernet"
+            },
+            {
+              "id": "ddc1-o1",
+              "label": "MS/TP 1",
+              "side": "bottom",
+              "offset": 0.3,
+              "kind": "rs485"
+            },
+            {
+              "id": "ddc1-o2",
+              "label": "MS/TP 2",
+              "side": "bottom",
+              "offset": 0.7,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "ddc-2",
+          "type": "controller",
+          "label": "DDC Controller 2",
+          "x": 600.0,
+          "y": 400.0,
+          "ports": [
+            {
+              "id": "ddc2-in",
+              "label": "BACnet IP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "ethernet"
+            },
+            {
+              "id": "ddc2-o1",
+              "label": "MS/TP 1",
+              "side": "bottom",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "ddc-3",
+          "type": "controller",
+          "label": "DDC Controller 3",
+          "x": 900.0,
+          "y": 400.0,
+          "ports": [
+            {
+              "id": "ddc3-in",
+              "label": "BACnet IP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "ethernet"
+            },
+            {
+              "id": "ddc3-o1",
+              "label": "MS/TP 1",
+              "side": "bottom",
+              "offset": 0.3,
+              "kind": "rs485"
+            },
+            {
+              "id": "ddc3-o2",
+              "label": "MS/TP 2",
+              "side": "bottom",
+              "offset": 0.7,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "ahu-1",
+          "type": "ahu",
+          "label": "AHU-1",
+          "x": 200.0,
+          "y": 600.0,
+          "ports": [
+            {
+              "id": "ahu1-in",
+              "label": "MS/TP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "vav-1",
+          "type": "vav",
+          "label": "VAV-1",
+          "x": 420.0,
+          "y": 600.0,
+          "ports": [
+            {
+              "id": "vav1-in",
+              "label": "MS/TP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "chl-1",
+          "type": "chiller",
+          "label": "Chiller 1",
+          "x": 600.0,
+          "y": 600.0,
+          "ports": [
+            {
+              "id": "chl1-in",
+              "label": "Modbus",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "sns-1",
+          "type": "sensor",
+          "label": "Temp Sensor",
+          "x": 820.0,
+          "y": 600.0,
+          "ports": [
+            {
+              "id": "sns1-in",
+              "label": "MS/TP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        },
+        {
+          "id": "act-1",
+          "type": "actuator",
+          "label": "Damper Actuator",
+          "x": 1020.0,
+          "y": 600.0,
+          "ports": [
+            {
+              "id": "act1-in",
+              "label": "MS/TP",
+              "side": "top",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ]
+        }
+      ],
+      "cables": [
+        {
+          "id": "c1",
+          "from": {
+            "nodeId": "srv-1",
+            "portId": "srv-e1"
+          },
+          "to": {
+            "nodeId": "sw-1",
+            "portId": "sw-up"
+          },
+          "protocol": "ethernet",
+          "label": "Cat6"
+        },
+        {
+          "id": "c2",
+          "from": {
+            "nodeId": "sw-1",
+            "portId": "sw-p1"
+          },
+          "to": {
+            "nodeId": "ddc-1",
+            "portId": "ddc1-in"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "c3",
+          "from": {
+            "nodeId": "sw-1",
+            "portId": "sw-p2"
+          },
+          "to": {
+            "nodeId": "ddc-2",
+            "portId": "ddc2-in"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "c4",
+          "from": {
+            "nodeId": "sw-1",
+            "portId": "sw-p3"
+          },
+          "to": {
+            "nodeId": "ddc-3",
+            "portId": "ddc3-in"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "c5",
+          "from": {
+            "nodeId": "ddc-1",
+            "portId": "ddc1-o1"
+          },
+          "to": {
+            "nodeId": "ahu-1",
+            "portId": "ahu1-in"
+          },
+          "protocol": "bacnet-mstp"
+        },
+        {
+          "id": "c6",
+          "from": {
+            "nodeId": "ddc-1",
+            "portId": "ddc1-o2"
+          },
+          "to": {
+            "nodeId": "vav-1",
+            "portId": "vav1-in"
+          },
+          "protocol": "bacnet-mstp"
+        },
+        {
+          "id": "c7",
+          "from": {
+            "nodeId": "ddc-2",
+            "portId": "ddc2-o1"
+          },
+          "to": {
+            "nodeId": "chl-1",
+            "portId": "chl1-in"
+          },
+          "protocol": "modbus"
+        },
+        {
+          "id": "c8",
+          "from": {
+            "nodeId": "ddc-3",
+            "portId": "ddc3-o1"
+          },
+          "to": {
+            "nodeId": "sns-1",
+            "portId": "sns1-in"
+          },
+          "protocol": "bacnet-mstp"
+        },
+        {
+          "id": "c9",
+          "from": {
+            "nodeId": "ddc-3",
+            "portId": "ddc3-o2"
+          },
+          "to": {
+            "nodeId": "act-1",
+            "portId": "act1-in"
+          },
+          "protocol": "bacnet-mstp"
+        }
+      ],
+      "zoneLines": [
+        {
+          "id": "z1",
+          "orientation": "horizontal",
+          "position": 150.0,
+          "label": "Server Room",
+          "style": "dashed"
+        },
+        {
+          "id": "z2",
+          "orientation": "horizontal",
+          "position": 320.0,
+          "label": "Network Layer",
+          "style": "dashed"
+        },
+        {
+          "id": "z3",
+          "orientation": "horizontal",
+          "position": 520.0,
+          "label": "Field Devices",
+          "style": "dashed"
+        }
+      ]
+    },
+    "default": {
+      "id": "default",
+      "name": "Default BMS Diagram",
+      "nodes": [
+        {
+          "id": "9db60fb9-890a-4be7-b596-e7fb1590ea0c",
+          "type": "io16",
+          "label": "New RUBIX iO 16",
+          "x": 681.9504798166803,
+          "y": 143.00078551843995,
+          "ports": [
+            {
+              "id": "IO16-NEW-1-rs485-1",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-1-rs485-2",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-1-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "color": "#d1d1d1",
+          "model": "",
+          "status": "offline",
+          "tag": "IO16-NEW-1"
+        },
+        {
+          "id": "a674b67d-bb9c-455b-97b6-236632bb004d",
+          "type": "io16",
+          "label": "New RUBIX iO 16",
+          "x": -169.279529329859,
+          "y": 263.17831633621483,
+          "ports": [
+            {
+              "id": "IO16-NEW-4-rs485-1",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-4-rs485-2",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-4-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "offline",
+          "tag": "IO16-NEW-4"
+        },
+        {
+          "id": "59bc8bee-dab5-49b1-8701-50c81bf3e06d",
+          "type": "io16",
+          "label": "New RUBIX iO 16",
+          "x": 320.0,
+          "y": 260.0,
+          "ports": [
+            {
+              "id": "IO16-NEW-7-rs485-1",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-7-rs485-2",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "IO16-NEW-7-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "offline",
+          "tag": "IO16-NEW-7"
+        },
+        {
+          "id": "47895cab-7e0b-4955-a894-52d4f5d81d09",
+          "type": "rc6",
+          "label": "New RUBIX Compute",
+          "x": 943.7997165629296,
+          "y": 254.3975786519088,
+          "ports": [
+            {
+              "id": "RC6-NEW-1-eth1",
+              "label": "ETH 1",
+              "side": "bottom",
+              "offset": 0.2,
+              "kind": "ethernet"
+            },
+            {
+              "id": "RC6-NEW-1-eth2",
+              "label": "ETH 2",
+              "side": "bottom",
+              "offset": 0.4,
+              "kind": "ethernet"
+            },
+            {
+              "id": "RC6-NEW-1-rs485-1",
+              "label": "485-1",
+              "side": "bottom",
+              "offset": 0.6,
+              "kind": "rs485"
+            },
+            {
+              "id": "RC6-NEW-1-rs485-2",
+              "label": "485-2",
+              "side": "bottom",
+              "offset": 0.8,
+              "kind": "rs485"
+            },
+            {
+              "id": "RC6-NEW-1-sb1",
+              "label": "SB-1",
+              "side": "top",
+              "offset": 0.3,
+              "kind": "rs485"
+            },
+            {
+              "id": "RC6-NEW-1-sb2",
+              "label": "SB-2",
+              "side": "top",
+              "offset": 0.7,
+              "kind": "rs485"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "offline",
+          "tag": "RC6-NEW-1"
+        }
+      ],
+      "cables": []
+    },
+    "8b59dc26-ba58-4b82-ac4c-211544ea0c2a": {
+      "id": "8b59dc26-ba58-4b82-ac4c-211544ea0c2a",
+      "name": "Test Diagram (10 nodes)",
+      "nodes": [],
+      "cables": []
+    }
+  }
+}

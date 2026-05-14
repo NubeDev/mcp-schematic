@@ -6,10 +6,16 @@ Create and manipulate Building Management System (BMS) network diagrams. The dia
 
 ### Node
 - **id**: auto-generated UUID
-- **type**: controller | sensor | actuator | switch | router | panel | chiller | ahu | vav
+- **type**: controller | sensor | actuator | switch | router | panel | chiller | ahu | vav | io16
 - **label**: display name (e.g. "DDC Controller 1")
 - **x, y**: position on canvas (origin top-left, +x right, +y down)
 - **ports**: connection points on the node edge
+- **tag** (optional): short identifier (e.g. "DDC-04")
+- **model** (optional): equipment model string (e.g. "Rubix-Compute-5")
+- **address** (optional): network/bus address (e.g. "192.168.1.10", "MS/TP 12")
+- **status** (optional): `online` | `alarm` | `offline` | `maintenance`
+- **color** (optional): per-node accent color as hex (e.g. `#3b82f6`). Overrides the per-type default; clear by setting to empty string via `update_node`.
+- **icon** (optional): icon name override (lucide icon name, e.g. `Server`, `Cpu`, `Thermometer`). Falls back to the type default when absent.
 
 ### Node sizes (width × height)
 | Type       | Size      |
@@ -107,6 +113,16 @@ add_node(node_type="sensor", label="CO2 Sensor", x=500, y=560,
 add_cable(from_node_id="<controller-id>", from_port_id="c4-o1",
           to_node_id="<sensor-id>", to_port_id="co2-in",
           protocol="bacnet-mstp")
+```
+
+### Style a node (color + icon + metadata)
+```
+update_node(node_id=<id>, color=#ef4444, icon=AlertTriangle,
+            status=alarm, tag=DDC-04, model=Rubix-Compute-5,
+            address=192.168.1.10)
+
+# Clear the color override (revert to type default)
+update_node(node_id=<id>, color=)
 ```
 
 ### Reorganize layout

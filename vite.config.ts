@@ -17,7 +17,7 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     watch: {
-      ignored: ['**/backend/**', '**/src-tauri/**', '**/target/**'],
+      ignored: ['**/backend/**', '**/src-tauri/**', '**/target/**', '**/*.json'],
     },
   },
 })

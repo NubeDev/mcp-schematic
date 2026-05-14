@@ -1,4 +1,4 @@
-.PHONY: dev dev-backend dev-all mcp build build-backend lint preview install clean \
+.PHONY: dev dev-backend dev-all mcp build build-backend lint preview install clean kill \
 	tauri tauri-build \
 	dist dist-linux dist-windows
 
@@ -11,12 +11,11 @@ dev:
 
 # Rust backend API server
 dev-backend:
-	cargo run --manifest-path backend/Cargo.toml -- serve
+	cargo run --manifest-path backend/Cargo.toml -- serve --data-file diagrams.json
 
 # Backend + frontend together
-dev-all:
-	cargo run --manifest-path backend/Cargo.toml -- serve &
-	pnpm dev
+dev-all: kill
+	cargo run --manifest-path backend/Cargo.toml -- serve --data-file diagrams.json & pnpm dev; fuser -k 3020/tcp 3021/tcp 2>/dev/null || true
 
 # MCP server (stdio)
 mcp:
@@ -50,6 +49,10 @@ clean:
 	rm -rf dist node_modules/.vite $(DIST_DIR)
 	cargo clean --manifest-path backend/Cargo.toml
 	cargo clean --manifest-path src-tauri/Cargo.toml
+
+# Kill processes on dev ports (3020, 3021, 1420)
+kill:
+	-fuser -k 3020/tcp 3021/tcp 1420/tcp 2>/dev/null || true
 
 # Tauri desktop app (dev) — embeds the backend in-process, no separate cargo serve needed.
 tauri:

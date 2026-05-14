@@ -1,6 +1,7 @@
 use bms_diagrams_backend::{api, mcp, serve_mcp_sse, state};
 
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
 #[derive(Parser)]
@@ -21,22 +22,29 @@ enum Command {
         /// MCP SSE port (default: API port + 1)
         #[arg(long)]
         mcp_port: Option<u16>,
+        /// JSON file to load/save diagram state (auto-saved on every change)
+        #[arg(long, value_name = "FILE")]
+        data_file: Option<PathBuf>,
     },
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    let app_state = state::default_state();
-    let shared: state::SharedState = Arc::new(RwLock::new(app_state));
-
-    match cli.command.unwrap_or(Command::Serve { port: 3020, mcp_port: None }) {
+    match cli.command.unwrap_or(Command::Serve { port: 3020, mcp_port: None, data_file: None }) {
         Command::Mcp => {
+            let app_state = state::load_or_default(None);
+            let shared: state::SharedState = Arc::new(RwLock::new(app_state));
             let server = mcp::BmsMcpServer::new(shared);
             let transport = rmcp::transport::io::stdio();
             rmcp::ServiceExt::serve(server, transport).await?;
         }
-        Command::Serve { port, mcp_port } => {
+        Command::Serve { port, mcp_port, data_file } => {
+            if let Some(ref p) = data_file {
+                eprintln!("Data file: {}", p.display());
+            }
+            let app_state = state::load_or_default(data_file);
+            let shared: state::SharedState = Arc::new(RwLock::new(app_state));
             let mcp_port = mcp_port.unwrap_or(port + 1);
             let app = api::router(shared.clone());
             let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;

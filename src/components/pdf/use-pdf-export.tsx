@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { BmsNode, Cable, ZoneLine } from "@/types";
-import { computeDiagramBounds } from "@/lib/pdf/bounds";
+import { computeDiagramBounds, type DiagramBounds } from "@/lib/pdf/bounds";
 import { downloadBlob, renderPdf } from "@/lib/pdf/render-pdf";
 import type { PdfExportOptions } from "@/lib/pdf/paper";
 import { OffscreenDiagram } from "@/lib/pdf/OffscreenDiagram";
@@ -46,16 +46,20 @@ export function usePdfExport({ nodes, cables, zoneLines = [] }: UsePdfExportArgs
     [pendingOptions, nodes, cables, zoneLines]
   );
 
-  const offscreenNode = pendingOptions ? (
+  const offscreenNode = pendingOptions ? (() => {
+    const bounds = computeDiagramBounds(nodes, zoneLines);
+    return (
     <OffscreenDiagram
       nodes={nodes}
       cables={cables}
       zoneLines={zoneLines}
-      bounds={computeDiagramBounds(nodes, zoneLines)}
-      pixelRatio={pixelRatioFor(pendingOptions)}
+      bounds={bounds}
+      pixelRatio={safePixelRatio(pixelRatioFor(pendingOptions), bounds)}
+      detailed={pendingOptions.detailed}
       onReady={handleReady}
     />
-  ) : null;
+    );
+  })() : null;
 
   return { exportPdf, offscreenNode, busy };
 }
@@ -68,4 +72,15 @@ function pixelRatioFor(options: PdfExportOptions): number {
   // A4 landscape ≈ 297 mm wide; we want ~2400 px wide on page → ratio depends on bounds.
   // Use a flat 2x-ish multiplier — Konva already renders crisply at 1x.
   return options.paper === "A3" ? 3 : 2.5;
+}
+
+/** Cap the pixel ratio so the off-screen canvas stays within browser limits. */
+function safePixelRatio(desired: number, bounds: DiagramBounds): number {
+  // Most browsers cap a single canvas dimension at 16384 px; use 14000 as safe headroom.
+  const MAX_PX = 14000;
+  const maxSide = Math.max(bounds.width, bounds.height);
+  if (maxSide * desired > MAX_PX) {
+    return Math.max(1, MAX_PX / maxSide);
+  }
+  return desired;
 }
