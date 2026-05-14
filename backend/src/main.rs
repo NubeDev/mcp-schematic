@@ -33,17 +33,16 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     match cli.command.unwrap_or(Command::Serve { port: 3020, mcp_port: None, data_file: None }) {
         Command::Mcp => {
-            let app_state = state::load_or_default(None);
+            let app_state = state::load_or_default(Some(PathBuf::from("diagrams.json")));
             let shared: state::SharedState = Arc::new(RwLock::new(app_state));
             let server = mcp::BmsMcpServer::new(shared);
             let transport = rmcp::transport::io::stdio();
             rmcp::ServiceExt::serve(server, transport).await?;
         }
         Command::Serve { port, mcp_port, data_file } => {
-            if let Some(ref p) = data_file {
-                eprintln!("Data file: {}", p.display());
-            }
-            let app_state = state::load_or_default(data_file);
+            let data_file = data_file.unwrap_or_else(|| PathBuf::from("diagrams.json"));
+            eprintln!("Data file: {}", data_file.display());
+            let app_state = state::load_or_default(Some(data_file));
             let shared: state::SharedState = Arc::new(RwLock::new(app_state));
             let mcp_port = mcp_port.unwrap_or(port + 1);
             let app = api::router(shared.clone());

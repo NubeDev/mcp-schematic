@@ -74,9 +74,6 @@ export function Canvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
-  // Derive single selectedId for backward compat (e.g. cable highlighting)
-  const selectedId = selectedIds.size === 1 ? [...selectedIds][0] : null;
-
   // Keyboard: Delete/Backspace to delete selected, Ctrl+A to select all
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -164,7 +161,7 @@ export function Canvas({
   }, []);
 
   const handleStageClick = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
+    (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       if (e.target === stageRef.current) {
         onSelect(null);
         onSelectZone?.(null);
@@ -332,8 +329,4 @@ export function Canvas({
   );
 }
 
-/** Exposes the current node set as a hook so the parent shell can drive
- *  selection lookups without owning Konva state. */
-export function useDemoNodes(): BmsNode[] {
-  return demoDiagram.nodes;
-}
+

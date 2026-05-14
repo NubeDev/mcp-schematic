@@ -7,7 +7,7 @@ export function useDiagramApi(initialId?: string, pollInterval = 2000) {
   const [diagram, setDiagram] = useState<Diagram | null>(null);
   const [diagrams, setDiagrams] = useState<DiagramMeta[]>([]);
   const [connected, setConnected] = useState(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
   // Incremented on every fetch; only the latest generation writes state.
   const fetchGenRef = useRef(0);
   // Captured once — never changes after mount.

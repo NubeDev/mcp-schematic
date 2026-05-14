@@ -77,17 +77,18 @@ dist: dist-linux dist-windows
 dist-linux:
 	@mkdir -p $(DIST_DIR)
 	docker build -f docker/Dockerfile.linux --target linux-out -t bms-diagrams-linux-out .
-	docker create --name _bms_linux_tmp bms-diagrams-linux-out
-	docker cp _bms_linux_tmp:/out/bms-diagrams-linux-x64 $(DIST_DIR)/bms-diagrams-linux-x64
-	docker rm _bms_linux_tmp
+	docker create --name bms-linux-tmp bms-diagrams-linux-out
+	docker cp bms-linux-tmp:/out/bms-diagrams-linux-x64 $(DIST_DIR)/bms-diagrams-linux-x64
+	docker cp bms-linux-tmp:/out/skills.md $(DIST_DIR)/skills.md
+	docker rm bms-linux-tmp
 	docker rmi bms-diagrams-linux-out
 	@echo "→ $(DIST_DIR)/bms-diagrams-linux-x64"
 
 dist-windows:
 	@mkdir -p $(DIST_DIR)
 	docker build -f docker/Dockerfile.windows --target windows-out -t bms-diagrams-windows-out .
-	docker create --name _bms_windows_tmp bms-diagrams-windows-out
-	docker cp _bms_windows_tmp:/out/bms-diagrams-windows-x64.exe $(DIST_DIR)/bms-diagrams-windows-x64.exe
-	docker rm _bms_windows_tmp
+	docker create --name bms-windows-tmp bms-diagrams-windows-out
+	docker cp bms-windows-tmp:/out/bms-diagrams-windows-x64.exe $(DIST_DIR)/bms-diagrams-windows-x64.exe
+	docker rm bms-windows-tmp
 	docker rmi bms-diagrams-windows-out
 	@echo "→ $(DIST_DIR)/bms-diagrams-windows-x64.exe"

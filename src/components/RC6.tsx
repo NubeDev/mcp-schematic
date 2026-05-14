@@ -284,7 +284,7 @@ function BottomInfoPanel() {
 export function RubixComputeNode({
   node,
   selected,
-  dark,
+  dark: _dark,
   onSelect,
   onCtrlSelect,
   onDragMove,

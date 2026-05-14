@@ -11,7 +11,13 @@ fn spawn_backend() {
             .expect("failed to build tokio runtime for backend");
 
         rt.block_on(async {
-            let shared = Arc::new(RwLock::new(bms_diagrams_backend::default_state()));
+            let data_file = std::env::current_dir()
+                .unwrap_or_default()
+                .join("diagrams.json");
+            eprintln!("[bms-diagrams] Data file: {}", data_file.display());
+            let shared = Arc::new(RwLock::new(
+                bms_diagrams_backend::load_or_default(Some(data_file)),
+            ));
             let app = bms_diagrams_backend::router(shared.clone());
 
             let api_addr = format!("127.0.0.1:{API_PORT}");

@@ -121,7 +121,6 @@ export default function App() {
     deleteNode,
     addCable,
     deleteCable,
-    refresh,
   } = useDiagramApi(urlDiagramId);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());

@@ -1,6 +1,6 @@
 # ── Linux builder ──────────────────────────────────────────────────
 # Debian bookworm with Rust, Node/pnpm, and WebKitGTK dev libs
-# Produces a plain x86_64 ELF binary (no AppImage/deb).
+# Produces a plain x86_64 ELF binary (Tauri desktop app).
 
 FROM rust:1-bookworm AS linux
 
@@ -23,10 +23,11 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 RUN pnpm build
 RUN pnpm tauri build --no-bundle --target x86_64-unknown-linux-gnu
 
-# Collect binary
+# Collect binary + runtime files
 RUN mkdir -p /out && \
-    cp src-tauri/target/x86_64-unknown-linux-gnu/release/bms-diagrams /out/bms-diagrams-linux-x64
+    cp src-tauri/target/x86_64-unknown-linux-gnu/release/bms-diagrams /out/bms-diagrams-linux-x64 && \
+    cp backend/skills.md /out/skills.md
 
 # ── extract stage (linux) ─────────────────────────────────────────
 FROM debian:bookworm-slim AS linux-out
-COPY --from=linux /out/bms-diagrams-linux-x64 /out/bms-diagrams-linux-x64
+COPY --from=linux /out/ /out/
