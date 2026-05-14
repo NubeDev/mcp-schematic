@@ -1,0 +1,52 @@
+use bms_diagrams_backend::{api, mcp, serve_mcp_sse, state};
+
+use clap::{Parser, Subcommand};
+use std::sync::{Arc, RwLock};
+
+#[derive(Parser)]
+#[command(name = "bms-diagrams", about = "BMS Diagrams backend + MCP server")]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Run as MCP server over stdio (for AI tool clients)
+    Mcp,
+    /// Run HTTP API server + MCP-over-SSE server (default)
+    Serve {
+        #[arg(short, long, default_value = "3020")]
+        port: u16,
+        /// MCP SSE port (default: API port + 1)
+        #[arg(long)]
+        mcp_port: Option<u16>,
+    },
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let cli = Cli::parse();
+    let app_state = state::default_state();
+    let shared: state::SharedState = Arc::new(RwLock::new(app_state));
+
+    match cli.command.unwrap_or(Command::Serve { port: 3020, mcp_port: None }) {
+        Command::Mcp => {
+            let server = mcp::BmsMcpServer::new(shared);
+            let transport = rmcp::transport::io::stdio();
+            rmcp::ServiceExt::serve(server, transport).await?;
+        }
+        Command::Serve { port, mcp_port } => {
+            let mcp_port = mcp_port.unwrap_or(port + 1);
+            let app = api::router(shared.clone());
+            let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
+            eprintln!("BMS Diagrams API on http://localhost:{port}");
+            eprintln!("BMS Diagrams MCP SSE on http://localhost:{mcp_port}/sse");
+            let mcp_handle = tokio::spawn(serve_mcp_sse(shared, mcp_port));
+            axum::serve(listener, app).await?;
+            mcp_handle.abort();
+        }
+    }
+
+    Ok(())
+}

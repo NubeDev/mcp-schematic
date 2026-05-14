@@ -1,0 +1,73 @@
+{
+  "nodes": [
+    {
+      "id": "panel-1", "type": "panel", "label": "BMS Server", "x": 400, "y": 40,
+      "ports": [
+        { "id": "p1-out1", "label": "ETH 1", "side": "bottom", "offset": 0.3, "protocol": "bacnet-ip" },
+        { "id": "p1-out2", "label": "ETH 2", "side": "bottom", "offset": 0.7, "protocol": "bacnet-ip" }
+      ]
+    },
+    {
+      "id": "switch-1", "type": "switch", "label": "L2 Switch", "x": 350, "y": 220,
+      "ports": [
+        { "id": "sw1-in", "label": "Uplink", "side": "top", "offset": 0.5 },
+        { "id": "sw1-o1", "label": "Port 1", "side": "bottom", "offset": 0.2 },
+        { "id": "sw1-o2", "label": "Port 2", "side": "bottom", "offset": 0.5 },
+        { "id": "sw1-o3", "label": "Port 3", "side": "bottom", "offset": 0.8 }
+      ]
+    },
+    {
+      "id": "ctrl-1", "type": "controller", "label": "DDC Controller 1", "x": 100, "y": 380,
+      "ports": [
+        { "id": "c1-in", "label": "BACnet IP", "side": "top", "offset": 0.5 },
+        { "id": "c1-o1", "label": "MS/TP 1", "side": "bottom", "offset": 0.3 },
+        { "id": "c1-o2", "label": "MS/TP 2", "side": "bottom", "offset": 0.7 }
+      ]
+    },
+    {
+      "id": "ctrl-2", "type": "controller", "label": "DDC Controller 2", "x": 350, "y": 380,
+      "ports": [
+        { "id": "c2-in", "label": "BACnet IP", "side": "top", "offset": 0.5 },
+        { "id": "c2-o1", "label": "Modbus", "side": "bottom", "offset": 0.5 }
+      ]
+    },
+    {
+      "id": "ctrl-3", "type": "controller", "label": "DDC Controller 3", "x": 600, "y": 380,
+      "ports": [
+        { "id": "c3-in", "label": "BACnet IP", "side": "top", "offset": 0.5 },
+        { "id": "c3-o1", "label": "MS/TP", "side": "bottom", "offset": 0.5 }
+      ]
+    },
+    {
+      "id": "ahu-1", "type": "ahu", "label": "AHU-1", "x": 60, "y": 560,
+      "ports": [{ "id": "ahu1-in", "label": "MS/TP", "side": "top", "offset": 0.5 }]
+    },
+    {
+      "id": "vav-1", "type": "vav", "label": "VAV-101", "x": 230, "y": 570,
+      "ports": [{ "id": "vav1-in", "label": "MS/TP", "side": "top", "offset": 0.5 }]
+    },
+    {
+      "id": "chiller-1", "type": "chiller", "label": "Chiller Plant", "x": 330, "y": 550,
+      "ports": [{ "id": "ch1-in", "label": "Modbus", "side": "top", "offset": 0.5 }]
+    },
+    {
+      "id": "sensor-1", "type": "sensor", "label": "Temp Sensor", "x": 600, "y": 560,
+      "ports": [{ "id": "s1-in", "label": "MS/TP", "side": "top", "offset": 0.5 }]
+    },
+    {
+      "id": "actuator-1", "type": "actuator", "label": "Damper Act.", "x": 720, "y": 560,
+      "ports": [{ "id": "a1-in", "label": "MS/TP", "side": "top", "offset": 0.5 }]
+    }
+  ],
+  "cables": [
+    { "id": "c-1", "from": { "nodeId": "panel-1", "portId": "p1-out1" }, "to": { "nodeId": "switch-1", "portId": "sw1-in" }, "protocol": "ethernet", "label": "Cat6" },
+    { "id": "c-2", "from": { "nodeId": "switch-1", "portId": "sw1-o1" }, "to": { "nodeId": "ctrl-1", "portId": "c1-in" }, "protocol": "bacnet-ip" },
+    { "id": "c-3", "from": { "nodeId": "switch-1", "portId": "sw1-o2" }, "to": { "nodeId": "ctrl-2", "portId": "c2-in" }, "protocol": "bacnet-ip" },
+    { "id": "c-4", "from": { "nodeId": "switch-1", "portId": "sw1-o3" }, "to": { "nodeId": "ctrl-3", "portId": "c3-in" }, "protocol": "bacnet-ip" },
+    { "id": "c-5", "from": { "nodeId": "ctrl-1", "portId": "c1-o1" }, "to": { "nodeId": "ahu-1", "portId": "ahu1-in" }, "protocol": "bacnet-mstp" },
+    { "id": "c-6", "from": { "nodeId": "ctrl-1", "portId": "c1-o2" }, "to": { "nodeId": "vav-1", "portId": "vav1-in" }, "protocol": "bacnet-mstp" },
+    { "id": "c-7", "from": { "nodeId": "ctrl-2", "portId": "c2-o1" }, "to": { "nodeId": "chiller-1", "portId": "ch1-in" }, "protocol": "modbus" },
+    { "id": "c-8", "from": { "nodeId": "ctrl-3", "portId": "c3-o1" }, "to": { "nodeId": "sensor-1", "portId": "s1-in" }, "protocol": "bacnet-mstp" },
+    { "id": "c-9", "from": { "nodeId": "ctrl-3", "portId": "c3-o1" }, "to": { "nodeId": "actuator-1", "portId": "a1-in" }, "protocol": "bacnet-mstp" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "bms-diagrams-stdio": {
+      "command": "cargo",
+      "args": ["run", "--manifest-path", "demo/bms-diagrams/backend/Cargo.toml", "--", "mcp"],
+      "env": {}
+    },
+    "bms-diagrams-sse": {
+      "url": "http://localhost:3021/sse"
+    }
+  }
+}

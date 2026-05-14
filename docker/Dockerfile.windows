@@ -1,0 +1,36 @@
+# ── Windows cross-compiler ────────────────────────────────────────
+# Debian bookworm + Rust + cargo-xwin (downloads Win SDK + CRT on first run).
+# Produces a plain x86_64 PE .exe (no MSI/NSIS).
+
+FROM rust:1-bookworm AS windows
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential pkg-config \
+        libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev \
+        librsvg2-dev libssl-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev \
+        curl ca-certificates lld llvm clang && \
+    rm -rf /var/lib/apt/lists/*
+
+# Node + pnpm
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install -y nodejs && \
+    corepack enable && corepack prepare pnpm@latest --activate
+
+# Rust Windows target + cargo-xwin
+RUN rustup target add x86_64-pc-windows-msvc && \
+    cargo install --locked cargo-xwin
+
+WORKDIR /app
+COPY . .
+
+RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN pnpm build
+RUN pnpm tauri build --runner cargo-xwin --no-bundle --target x86_64-pc-windows-msvc
+
+# Collect binary
+RUN mkdir -p /out && \
+    cp src-tauri/target/x86_64-pc-windows-msvc/release/bms-diagrams.exe /out/bms-diagrams-windows-x64.exe
+
+# ── extract stage (windows) ───────────────────────────────────────
+FROM debian:bookworm-slim AS windows-out
+COPY --from=windows /out/bms-diagrams-windows-x64.exe /out/bms-diagrams-windows-x64.exe

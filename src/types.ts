@@ -1,0 +1,202 @@
+export type Side = "top" | "bottom" | "left" | "right";
+
+export type Protocol =
+  | "bacnet-ip"
+  | "bacnet-mstp"
+  | "modbus"
+  | "lonworks"
+  | "ethernet";
+
+export type PortKind = "ethernet" | "rs485" | "io" | "fiber";
+
+export interface Port {
+  id: string;
+  label: string;
+  side: Side;
+  /** Offset ratio along that side (0–1) */
+  offset: number;
+  kind: PortKind;
+}
+
+export type NodeType =
+  | "controller"
+  | "sensor"
+  | "actuator"
+  | "switch"
+  | "router"
+  | "panel"
+  | "chiller"
+  | "ahu"
+  | "vav";
+
+export type DeviceStatus = "online" | "alarm" | "offline" | "maintenance";
+
+export interface DevicePoint {
+  ref: string;
+  name: string;
+  units?: string;
+  value?: string;
+}
+
+export interface BmsNode {
+  id: string;
+  type: NodeType;
+  label: string;
+  tag: string;
+  model: string;
+  address: string;
+  status: DeviceStatus;
+  x: number;
+  y: number;
+  ports: Port[];
+  points?: DevicePoint[];
+}
+
+export interface Cable {
+  id: string;
+  from: { nodeId: string; portId: string };
+  to: { nodeId: string; portId: string };
+  protocol: Protocol;
+  label?: string;
+}
+
+export type ZoneOrientation = "horizontal" | "vertical";
+export type ZoneStyle = "dotted" | "dashed" | "solid";
+
+/**
+ * A guideline drawn across the canvas to delimit a region — typically a
+ * building floor / level / zone. Renders as a labelled, dashed line that
+ * spans the diagram's bounding box.
+ */
+export interface ZoneLine {
+  id: string;
+  /** "horizontal" → constant Y, full width. "vertical" → constant X, full height. */
+  orientation: ZoneOrientation;
+  /** Y for horizontal zones, X for vertical zones (canvas units). */
+  position: number;
+  /** Optional label (e.g. "Level 1", "Mechanical Room"). */
+  label?: string;
+  /**
+   * Position of the label pill along the line as a 0..1 ratio of the line's
+   * length. 0 = start, 1 = end. Defaults to a small value so the pill is
+   * visible near the start.
+   */
+  labelOffset?: number;
+  /** Stroke style — defaults to "dashed". */
+  style?: ZoneStyle;
+  /** Stroke / label color (hex). Falls back to a theme default if absent. */
+  color?: string;
+}
+
+export interface DiagramState {
+  nodes: BmsNode[];
+  cables: Cable[];
+  zoneLines?: ZoneLine[];
+}
+
+export const ZONE_DEFAULT_COLOR = "#64748b";
+
+export const ZONE_STYLE_DASH: Record<ZoneStyle, number[] | undefined> = {
+  solid:  undefined,
+  dashed: [10, 6],
+  dotted: [2, 5],
+};
+
+export interface DiagramMeta {
+  id: string;
+  name: string;
+}
+
+export interface Diagram extends DiagramMeta, DiagramState {}
+
+export const PROTOCOL_COLORS: Record<Protocol, string> = {
+  "bacnet-ip":   "#1d4ed8",
+  "bacnet-mstp": "#047857",
+  modbus:        "#b45309",
+  lonworks:      "#6d28d9",
+  ethernet:      "#475569",
+};
+
+export const PROTOCOL_LABELS: Record<Protocol, string> = {
+  "bacnet-ip":   "BACnet/IP",
+  "bacnet-mstp": "BACnet MS/TP",
+  modbus:        "Modbus RTU",
+  lonworks:      "LonWorks",
+  ethernet:      "Ethernet",
+};
+
+export const STATUS_COLOR: Record<DeviceStatus, string> = {
+  online:      "#10b981",
+  alarm:       "#ef4444",
+  offline:     "#94a3b8",
+  maintenance: "#f59e0b",
+};
+
+export const STATUS_LABEL: Record<DeviceStatus, string> = {
+  online:      "Online",
+  alarm:       "Alarm",
+  offline:     "Offline",
+  maintenance: "Maintenance",
+};
+
+export const NODE_SIZES: Record<NodeType, { w: number; h: number }> = {
+  panel:      { w: 224, h: 112 },
+  switch:     { w: 224, h: 96 },
+  router:     { w: 192, h: 96 },
+  controller: { w: 208, h: 112 },
+  chiller:    { w: 192, h: 112 },
+  ahu:        { w: 208, h: 112 },
+  vav:        { w: 160, h: 96 },
+  sensor:     { w: 160, h: 80 },
+  actuator:   { w: 160, h: 80 },
+};
+
+export const NODE_KIND_TAG: Record<NodeType, string> = {
+  controller: "DDC",
+  sensor:     "SNS",
+  actuator:   "ACT",
+  switch:     "SW",
+  router:     "RTR",
+  panel:      "SRV",
+  chiller:    "CH",
+  ahu:        "AHU",
+  vav:        "VAV",
+};
+
+export const NODE_TYPE_LABEL: Record<NodeType, string> = {
+  controller: "Controller",
+  sensor:     "Sensor",
+  actuator:   "Actuator",
+  switch:     "Network Switch",
+  router:     "Router",
+  panel:      "Server / Panel",
+  chiller:    "Chiller",
+  ahu:        "Air Handler",
+  vav:        "VAV Box",
+};
+
+/** Short monogram displayed inside the node card chip. */
+export const NODE_MONOGRAM: Record<NodeType, string> = {
+  controller: "DDC",
+  sensor:     "SNS",
+  actuator:   "ACT",
+  switch:     "SW",
+  router:     "RTR",
+  panel:      "SRV",
+  chiller:    "CHL",
+  ahu:        "AHU",
+  vav:        "VAV",
+};
+
+/** Accent colour used for the left stripe + selection ring per node type. */
+export const NODE_ACCENT: Record<NodeType, string> = {
+  panel:      "#3b82f6",
+  controller: "#38bdf8",
+  switch:     "#818cf8",
+  router:     "#a78bfa",
+  sensor:     "#34d399",
+  actuator:   "#fb923c",
+  chiller:    "#22d3ee",
+  ahu:        "#c084fc",
+  vav:        "#86efac",
+};
