@@ -9,6 +9,7 @@ import { RubixComputeNode } from "./RC6";
 import { WallSensorNode } from "./WallSensorNode";
 import { EthernetSwitchNode } from "./EthernetSwitchNode";
 import { ServerNode } from "./ServerNode";
+import { WirelessSensorNode } from "./WirelessSensorNode";
 import { CableConnection } from "./CableConnection";
 import { ZoneLineShape } from "./ZoneLineShape";
 import { autoLayout } from "../hooks/auto-layout";
@@ -302,7 +303,7 @@ export function Canvas({
                 );
               })}
               {nodes.map((node) => {
-                const NodeComponent = node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : node.type === "wall-sensor" ? WallSensorNode : node.type === "ethernet-switch" ? EthernetSwitchNode : node.type === "server" ? ServerNode : EquipmentNode;
+                const NodeComponent = node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : node.type === "wall-sensor" ? WallSensorNode : node.type === "wireless-sensor" ? WirelessSensorNode : node.type === "ethernet-switch" ? EthernetSwitchNode : node.type === "server" ? ServerNode : EquipmentNode;
                 return (
                 <NodeComponent
                   key={node.id}

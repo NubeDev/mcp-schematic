@@ -31,6 +31,7 @@ export type NodeType =
   | "io16"
   | "rc6"
   | "wall-sensor"
+  | "wireless-sensor"
   | "ethernet-switch"
   | "server";
 
@@ -167,10 +168,39 @@ export const NODE_SIZES: Record<NodeType, { w: number; h: number }> = {
   sensor:     { w: 160, h: 80 },
   actuator:   { w: 160, h: 80 },
   io16:              { w: 220, h: 320 },
-  rc6:               { w: 250, h: 280 },
+  rc6:               { w: 330, h: 320 },
   "wall-sensor":     { w: 120, h: 140 },
+  "wireless-sensor": { w: 100, h: 120 },
   "ethernet-switch": { w: 300, h: 110 },
   "server":          { w: 160, h: 260 },
+};
+
+/**
+ * Per-node-type offset (in canvas units) from the body edge out to the
+ * visible port pin. Each node component renders its pin "stub" a different
+ * distance from the body — these MUST match the `dx`/`dy` values used in
+ * the corresponding node renderer, otherwise cables won't terminate on
+ * the visible pin the user clicked.
+ *
+ * `lr` = horizontal stub length for left/right ports.
+ * `tb` = vertical stub length for top/bottom ports.
+ */
+export const NODE_PIN_OFFSETS: Record<NodeType, { lr: number; tb: number }> = {
+  panel:             { lr: 8,  tb: 8  },
+  switch:            { lr: 8,  tb: 8  },
+  router:            { lr: 8,  tb: 8  },
+  controller:        { lr: 8,  tb: 8  },
+  chiller:           { lr: 8,  tb: 8  },
+  ahu:               { lr: 8,  tb: 8  },
+  vav:               { lr: 8,  tb: 8  },
+  sensor:            { lr: 8,  tb: 8  },
+  actuator:          { lr: 8,  tb: 8  },
+  io16:              { lr: 44, tb: 46 },
+  rc6:               { lr: 18, tb: 18 },
+  "wall-sensor":     { lr: 20, tb: 20 },
+  "wireless-sensor": { lr: 20, tb: 20 },
+  "ethernet-switch": { lr: 24, tb: 24 },
+  "server":          { lr: 24, tb: 24 },
 };
 
 export const NODE_KIND_TAG: Record<NodeType, string> = {
@@ -186,6 +216,7 @@ export const NODE_KIND_TAG: Record<NodeType, string> = {
   io16:              "IO16",
   rc6:               "RC6",
   "wall-sensor":     "WS",
+  "wireless-sensor": "WLS",
   "ethernet-switch": "ESW",
   "server":          "SVR",
 };
@@ -203,6 +234,7 @@ export const NODE_TYPE_LABEL: Record<NodeType, string> = {
   io16:              "RUBIX iO 16",
   rc6:               "RUBIX Compute",
   "wall-sensor":     "Wall Sensor",
+  "wireless-sensor": "Wireless Sensor",
   "ethernet-switch": "Ethernet Switch",
   "server":          "Server",
 };
@@ -221,6 +253,7 @@ export const NODE_MONOGRAM: Record<NodeType, string> = {
   io16:              "IO16",
   rc6:               "RC6",
   "wall-sensor":     "WS",
+  "wireless-sensor": "WLS",
   "ethernet-switch": "ESW",
   "server":          "SVR",
 };
@@ -239,6 +272,7 @@ export const NODE_ACCENT: Record<NodeType, string> = {
   io16:              "#14b8a6",
   rc6:               "#2ca6a1",
   "wall-sensor":     "#a3e635",
+  "wireless-sensor": "#0891b2",
   "ethernet-switch": "#6366f1",
   "server":          "#0ea5e9",
 };

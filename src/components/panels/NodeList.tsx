@@ -15,6 +15,7 @@ import {
   Plus,
   Cable,
   HardDrive,
+  Radio,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { BmsNode, NodeType } from "../../types";
@@ -34,6 +35,7 @@ const TYPE_ICONS: Record<NodeType, LucideIcon> = {
   io16:              Cpu,
   rc6:               Cpu,
   "wall-sensor":     ThermometerSun,
+  "wireless-sensor": Radio,
   "ethernet-switch": Cable,
   "server":          HardDrive,
 };
@@ -51,7 +53,7 @@ function group(nodes: BmsNode[]): Array<[NodeType, BmsNode[]]> {
     "panel", "switch", "router", "controller",
     "ahu", "vav", "chiller",
     "sensor", "actuator", "io16", "rc6",
-    "wall-sensor", "ethernet-switch", "server",
+    "wall-sensor", "wireless-sensor", "ethernet-switch", "server",
   ];
   const map = new Map<NodeType, BmsNode[]>();
   for (const n of nodes) {
@@ -102,7 +104,7 @@ export function NodeList({ nodes, selectedId, onSelect, onAddNode }: Props) {
                   {([
                     "panel", "switch", "router", "controller",
                     "ahu", "vav", "chiller", "sensor", "actuator", "io16", "rc6",
-                    "wall-sensor", "ethernet-switch", "server",
+                    "wall-sensor", "wireless-sensor", "ethernet-switch", "server",
                   ] as NodeType[]).map((t) => {
                     const Icon = TYPE_ICONS[t];
                     return (

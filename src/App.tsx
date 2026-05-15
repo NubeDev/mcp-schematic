@@ -44,6 +44,7 @@ const DEFAULT_PORTS: Record<NodeType, Port[]> = {
   io16:       [{ id: "rs485-1", label: "RS485", side: "left", offset: 0.4, kind: "rs485" }, { id: "rs485-2", label: "RS485", side: "right", offset: 0.4, kind: "rs485" }, { id: "eth", label: "ETH", side: "left", offset: 0.55, kind: "ethernet" }],
   rc6:        [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.2, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.4, kind: "ethernet" }, { id: "rs485-1", label: "485-1", side: "bottom", offset: 0.6, kind: "rs485" }, { id: "rs485-2", label: "485-2", side: "bottom", offset: 0.8, kind: "rs485" }, { id: "sb1", label: "SB-1", side: "top", offset: 0.3, kind: "rs485" }, { id: "sb2", label: "SB-2", side: "top", offset: 0.7, kind: "rs485" }],
   "wall-sensor":     [{ id: "comm", label: "Comm", side: "top", offset: 0.5, kind: "rs485" }],
+  "wireless-sensor": [{ id: "comm", label: "Comm", side: "bottom", offset: 0.5, kind: "rs485" }],
   "ethernet-switch": [{ id: "uplink", label: "Uplink", side: "top", offset: 0.5, kind: "ethernet" }, { id: "p1", label: "Port 1", side: "bottom", offset: 0.15, kind: "ethernet" }, { id: "p2", label: "Port 2", side: "bottom", offset: 0.35, kind: "ethernet" }, { id: "p3", label: "Port 3", side: "bottom", offset: 0.55, kind: "ethernet" }, { id: "p4", label: "Port 4", side: "bottom", offset: 0.75, kind: "ethernet" }],
   "server":          [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.3, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.7, kind: "ethernet" }],
 };

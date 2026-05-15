@@ -9,8 +9,8 @@
           "id": "14fcf766-c21e-42be-9857-7ef419ea1d51",
           "type": "server",
           "label": "BMS Server",
-          "x": 288.4030742557518,
-          "y": 229.70153712787587,
+          "x": 182.50707367669804,
+          "y": 259.35241729001086,
           "ports": [
             {
               "id": "svr-eth1",
@@ -413,6 +413,26 @@
           "model": "",
           "status": "online",
           "tag": "IO16-L1-4"
+        },
+        {
+          "id": "28fb2753-369b-47e9-855c-617e69f75633",
+          "type": "wireless-sensor",
+          "label": "New Wireless Sensor",
+          "x": 1088.704705512362,
+          "y": 278.3161789625455,
+          "ports": [
+            {
+              "id": "WLS-NEW-1-comm",
+              "label": "Comm",
+              "side": "bottom",
+              "offset": 0.5,
+              "kind": "rs485"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "offline",
+          "tag": "WLS-NEW-1"
         }
       ],
       "cables": [
@@ -438,19 +458,6 @@
           "to": {
             "nodeId": "14316f51-8bb9-413c-a483-1b01a7351a92",
             "portId": "l2io2-rs485-l"
-          },
-          "protocol": "bacnet-mstp",
-          "label": "RS485"
-        },
-        {
-          "id": "63385318-d0a0-459f-a808-b258ed34c81a",
-          "from": {
-            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
-            "portId": "l2rc6-485-2"
-          },
-          "to": {
-            "nodeId": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
-            "portId": "l2io3-rs485-l"
           },
           "protocol": "bacnet-mstp",
           "label": "RS485"
@@ -541,6 +548,42 @@
           "to": {
             "nodeId": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
             "portId": "l3rc6-eth1"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "dab7b884-7c74-4879-8d6f-2899cbab6f88",
+          "from": {
+            "nodeId": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
+            "portId": "l2io3-rs485-l"
+          },
+          "to": {
+            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
+            "portId": "l2rc6-485-1"
+          },
+          "protocol": "bacnet-mstp"
+        },
+        {
+          "id": "f5848164-59a1-42ec-be33-02f061216616",
+          "from": {
+            "nodeId": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
+            "portId": "l3rc6-485-2"
+          },
+          "to": {
+            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
+            "portId": "l2rc6-sb2"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "1d5e914b-b17a-4589-901b-192f979fb5bc",
+          "from": {
+            "nodeId": "28fb2753-369b-47e9-855c-617e69f75633",
+            "portId": "WLS-NEW-1-comm"
+          },
+          "to": {
+            "nodeId": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
+            "portId": "l3rc6-485-2"
           },
           "protocol": "bacnet-ip"
         }

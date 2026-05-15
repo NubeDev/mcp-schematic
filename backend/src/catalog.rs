@@ -146,6 +146,14 @@ pub fn component_catalog() -> Vec<ComponentDef> {
             supported_protocols: vec!["bacnet-mstp", "modbus"],
         },
         ComponentDef {
+            node_type: "wireless-sensor", label: "Wireless Sensor", monogram: "WLS", accent: "#0891b2",
+            width: 100, height: 120,
+            default_ports: vec![
+                DefaultPort { id: "comm", label: "Comm", side: "bottom", offset: 0.5, kind: "rs485" },
+            ],
+            supported_protocols: vec!["bacnet-ip", "modbus"],
+        },
+        ComponentDef {
             node_type: "ethernet-switch", label: "Ethernet Switch", monogram: "ESW", accent: "#6366f1",
             width: 300, height: 110,
             default_ports: vec![
