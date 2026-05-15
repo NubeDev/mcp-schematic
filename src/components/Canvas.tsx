@@ -6,6 +6,9 @@ import { NODE_SIZES } from "../types";
 import { EquipmentNode } from "./EquipmentNode";
 import { IO16Node } from "./IO16Node";
 import { RubixComputeNode } from "./RC6";
+import { WallSensorNode } from "./WallSensorNode";
+import { EthernetSwitchNode } from "./EthernetSwitchNode";
+import { ServerNode } from "./ServerNode";
 import { CableConnection } from "./CableConnection";
 import { ZoneLineShape } from "./ZoneLineShape";
 import { autoLayout } from "../hooks/auto-layout";
@@ -34,8 +37,16 @@ interface Props {
   onAddCable?: (from: { nodeId: string; portId: string }, to: { nodeId: string; portId: string }) => void;
   /** Called to delete a cable (right-click or context). */
   onDeleteCable?: (id: string) => void;
+  /** Called when the user drags waypoint handles on a selected cable. */
+  onUpdateCableWaypoints?: (id: string, waypoints: { x: number; y: number }[]) => void;
   /** Called to delete selected nodes/cables via keyboard. */
   onDeleteSelected?: () => void;
+  /** Currently selected cable ID (for click-to-select). */
+  selectedCableId?: string | null;
+  onSelectCable?: (id: string | null) => void;
+  /** When set, ports are clickable for reconnecting a cable end. */
+  reconnecting?: { cableId: string; end: "from" | "to" } | null;
+  onReconnectPort?: (cableId: string, end: "from" | "to", nodeId: string, portId: string) => void;
 }
 
 const ZOOM_MIN = 0.25;
@@ -58,6 +69,11 @@ export function Canvas({
   onAddCable,
   onDeleteCable,
   onDeleteSelected,
+  selectedCableId,
+  onSelectCable,
+  reconnecting,
+  onReconnectPort,
+  onUpdateCableWaypoints,
 }: Props) {
   const [nodes, setNodes] = useState<BmsNode[]>(initialNodes ?? []);
   /** Pending cable source: { nodeId, portId } while user picks the second port. */
@@ -79,6 +95,12 @@ export function Canvas({
     const handler = (e: KeyboardEvent) => {
       // Don't capture when typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedCableId) {
+        e.preventDefault();
+        onDeleteCable?.(selectedCableId);
+        onSelectCable?.(null);
+        return;
+      }
       if ((e.key === "Delete" || e.key === "Backspace") && selectedIds.size > 0) {
         e.preventDefault();
         onDeleteSelected?.();
@@ -90,7 +112,7 @@ export function Canvas({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selectedIds, onDeleteSelected, onSelectAll]);
+  }, [selectedIds, selectedCableId, onDeleteSelected, onDeleteCable, onSelectCable, onSelectAll]);
 
   /* Track container size — don't read window dimensions, the canvas
    * lives inside a resizable panel. */
@@ -118,7 +140,12 @@ export function Canvas({
   }, [onNodeDragEnd]);
 
   const handlePortClick = useCallback((nodeId: string, portId: string) => {
-    console.log("[Canvas] handlePortClick", { nodeId, portId, pendingCable });
+    console.log("[Canvas] handlePortClick", { nodeId, portId, pendingCable, reconnecting });
+    // Reconnect mode: update the cable endpoint
+    if (reconnecting) {
+      onReconnectPort?.(reconnecting.cableId, reconnecting.end, nodeId, portId);
+      return;
+    }
     if (!pendingCable) {
       // First port selected
       setPendingCable({ nodeId, portId });
@@ -130,7 +157,7 @@ export function Canvas({
       }
       setPendingCable(null);
     }
-  }, [pendingCable, onAddCable]);
+  }, [pendingCable, onAddCable, reconnecting, onReconnectPort]);
 
   const handleCableDelete = useCallback((id: string) => {
     onDeleteCable?.(id);
@@ -165,10 +192,11 @@ export function Canvas({
       if (e.target === stageRef.current) {
         onSelect(null);
         onSelectZone?.(null);
+        onSelectCable?.(null);
         setPendingCable(null); // cancel cable drawing on background click
       }
     },
-    [onSelect, onSelectZone],
+    [onSelect, onSelectZone, onSelectCable],
   );
 
   const handleZoneDrag = useCallback(
@@ -260,12 +288,21 @@ export function Canvas({
                     nodes={nodes}
                     dark={dark}
                     highlighted={highlighted}
+                    selected={selectedCableId === cable.id}
                     onDelete={onDeleteCable ? () => handleCableDelete(cable.id) : undefined}
+                    onClick={() => {
+                      onSelectCable?.(cable.id);
+                      onSelect(null);
+                      onSelectZone?.(null);
+                    }}
+                    onWaypointsChange={onUpdateCableWaypoints
+                      ? (wps) => onUpdateCableWaypoints(cable.id, wps)
+                      : undefined}
                   />
                 );
               })}
               {nodes.map((node) => {
-                const NodeComponent = node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : EquipmentNode;
+                const NodeComponent = node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : node.type === "wall-sensor" ? WallSensorNode : node.type === "ethernet-switch" ? EthernetSwitchNode : node.type === "server" ? ServerNode : EquipmentNode;
                 return (
                 <NodeComponent
                   key={node.id}
@@ -281,8 +318,8 @@ export function Canvas({
                   onCtrlSelect={onToggleSelect}
                   onDragMove={handleDragMove}
                   onDragEnd={handleDragEnd}
-                  onPortClick={onAddCable ? handlePortClick : undefined}
-                  portClickable={!!pendingCable || !!onAddCable}
+                  onPortClick={(onAddCable || reconnecting) ? handlePortClick : undefined}
+                  portClickable={!!pendingCable || !!onAddCable || !!reconnecting}
                 />);
               })}
             </Layer>
@@ -298,6 +335,19 @@ export function Canvas({
             type="button"
             className="pointer-events-auto ml-2 text-blue-400 underline"
             onClick={() => setPendingCable(null)}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {reconnecting && (
+        <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md border border-amber-400/60 bg-amber-950/80 px-3 py-1.5 text-xs text-amber-200 backdrop-blur-sm">
+          Click a port to reconnect the {reconnecting.end === "from" ? "source" : "destination"} end
+          <button
+            type="button"
+            className="pointer-events-auto ml-2 text-amber-400 underline"
+            onClick={() => onReconnectPort?.(reconnecting.cableId, reconnecting.end, "", "")}
           >
             Cancel
           </button>

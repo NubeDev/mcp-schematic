@@ -8,7 +8,7 @@ use serde::Deserialize;
 use tower_http::cors::CorsLayer;
 
 use crate::state::SharedState;
-use crate::types::{BmsNode, Cable, Diagram, DiagramMeta, DiagramState};
+use crate::types::{BmsNode, Cable, CableEndpoint, Diagram, DiagramMeta, DiagramState};
 
 pub fn router(state: SharedState) -> Router {
     Router::new()
@@ -23,7 +23,7 @@ pub fn router(state: SharedState) -> Router {
         .route("/api/nodes", get(list_nodes).post(add_node))
         .route("/api/nodes/{id}", get(get_node).patch(update_node).delete(delete_node))
         .route("/api/cables", get(list_cables).post(add_cable))
-        .route("/api/cables/{id}", delete(delete_cable))
+        .route("/api/cables/{id}", delete(delete_cable).patch(update_cable))
         // Bulk resize nodes by type
         .route("/api/nodes/resize-by-type", post(resize_by_type))
         // Component catalog + info
@@ -261,6 +261,34 @@ async fn add_cable(
     drop(state);
     s.read().unwrap().save();
     Ok((StatusCode::CREATED, Json(result)))
+}
+
+#[derive(Deserialize)]
+struct CablePatch {
+    protocol: Option<String>,
+    label: Option<Option<String>>,
+    from: Option<CableEndpoint>,
+    to: Option<CableEndpoint>,
+    waypoints: Option<Option<Vec<crate::types::Waypoint>>>,
+}
+
+async fn update_cable(
+    State(s): State<SharedState>,
+    axum::extract::Path(id): axum::extract::Path<String>,
+    Json(patch): Json<CablePatch>,
+) -> Result<Json<Cable>, StatusCode> {
+    let mut state = s.write().unwrap();
+    let d = state.active_mut().ok_or(StatusCode::NOT_FOUND)?;
+    let cable = d.state.cables.iter_mut().find(|c| c.id == id).ok_or(StatusCode::NOT_FOUND)?;
+    if let Some(p) = patch.protocol { cable.protocol = p; }
+    if let Some(l) = patch.label { cable.label = l; }
+    if let Some(f) = patch.from { cable.from = f; }
+    if let Some(t) = patch.to { cable.to = t; }
+    if let Some(w) = patch.waypoints { cable.waypoints = w; }
+    let result = cable.clone();
+    drop(state);
+    s.read().unwrap().save();
+    Ok(Json(result))
 }
 
 async fn delete_cable(

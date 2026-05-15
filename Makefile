@@ -50,9 +50,9 @@ clean:
 	cargo clean --manifest-path backend/Cargo.toml
 	cargo clean --manifest-path src-tauri/Cargo.toml
 
-# Kill processes on dev ports (3020, 3021, 1420)
+# Kill processes on dev ports (3020, 3021, 1450)
 kill:
-	-fuser -k 3020/tcp 3021/tcp 1420/tcp 2>/dev/null || true
+	-fuser -k 3020/tcp 3021/tcp 1450/tcp 2>/dev/null || true
 
 # Tauri desktop app (dev) — embeds the backend in-process, no separate cargo serve needed.
 tauri:

@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Cable,
   Inbox,
   Network,
   Palette,
@@ -12,18 +13,23 @@ import {
   Wrench,
   Activity,
 } from "lucide-react";
-import type { BmsNode, Port, DevicePoint, Side } from "../../types";
+import type { BmsNode, Port, DevicePoint, Side, Cable as CableType } from "../../types";
 import {
   NODE_TYPE_LABEL,
   NODE_KIND_TAG,
+  PROTOCOL_COLORS,
+  PROTOCOL_LABELS,
   STATUS_COLOR,
   STATUS_LABEL,
 } from "../../types";
 
 interface Props {
   node: BmsNode | undefined;
+  cables?: CableType[];
+  nodes?: BmsNode[];
   onDelete?: (id: string) => void;
   onUpdate?: (id: string, patch: Partial<BmsNode>) => void;
+  onSelectCable?: (id: string) => void;
 }
 
 const SIDE_ICON: Record<Side, typeof ArrowUp> = {
@@ -183,7 +189,7 @@ function PointRow({ p }: { p: DevicePoint }) {
   );
 }
 
-export function NodeDetails({ node, onDelete, onUpdate }: Props) {
+export function NodeDetails({ node, cables = [], nodes = [], onDelete, onUpdate, onSelectCable }: Props) {
   if (!node) {
     return (
       <div className="flex h-full flex-col">
@@ -332,6 +338,65 @@ export function NodeDetails({ node, onDelete, onUpdate }: Props) {
             </div>
           </>
         )}
+
+        {/* Connections section */}
+        {(() => {
+          const nodeCables = cables.filter(
+            (c) => c.from.nodeId === node.id || c.to.nodeId === node.id
+          );
+          if (nodeCables.length === 0) return null;
+          return (
+            <>
+              <div className="border-t border-border/60" />
+              <Header
+                icon={<Cable size={11} strokeWidth={1.75} />}
+                label={`Connections · ${nodeCables.length}`}
+              />
+              <div className="px-3 pb-4">
+                <ul className="flex flex-col gap-1">
+                  {nodeCables.map((c) => {
+                    const isFrom = c.from.nodeId === node.id;
+                    const otherNodeId = isFrom ? c.to.nodeId : c.from.nodeId;
+                    const localPortId = isFrom ? c.from.portId : c.to.portId;
+                    const otherNode = nodes.find((n) => n.id === otherNodeId);
+                    const localPort = node.ports.find((p) => p.id === localPortId);
+                    const color = PROTOCOL_COLORS[c.protocol as keyof typeof PROTOCOL_COLORS] ?? "#475569";
+                    const protoLabel = PROTOCOL_LABELS[c.protocol as keyof typeof PROTOCOL_LABELS] ?? c.protocol;
+                    return (
+                      <li
+                        key={c.id}
+                        className="flex items-center gap-2 rounded border border-border px-2 py-1.5 text-[11px] cursor-pointer hover:bg-accent/50 transition-colors"
+                        onClick={() => onSelectCable?.(c.id)}
+                      >
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: color }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-1">
+                            <span className="font-mono text-[10px] text-muted-foreground">
+                              {localPort?.label ?? localPortId}
+                            </span>
+                            <span className="text-muted-foreground/60">→</span>
+                            <span className="truncate font-medium">
+                              {otherNode?.label ?? otherNodeId.slice(0, 8)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                            <span>{protoLabel}</span>
+                            {c.label && (
+                              <span className="truncate italic">{c.label}</span>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </>
+          );
+        })()}
       </div>
     </div>
   );

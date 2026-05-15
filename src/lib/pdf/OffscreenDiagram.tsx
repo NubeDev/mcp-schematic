@@ -4,6 +4,10 @@ import type Konva from "konva";
 import type { BmsNode, Cable, ZoneLine } from "@/types";
 import { EquipmentNode } from "@/components/EquipmentNode";
 import { IO16Node } from "@/components/IO16Node";
+import { RubixComputeNode } from "@/components/RC6";
+import { WallSensorNode } from "@/components/WallSensorNode";
+import { EthernetSwitchNode } from "@/components/EthernetSwitchNode";
+import { ServerNode } from "@/components/ServerNode";
 import { CableConnection } from "@/components/CableConnection";
 import { ZoneLineShape } from "@/components/ZoneLineShape";
 import type { DiagramBounds } from "./bounds";
@@ -105,7 +109,7 @@ export function OffscreenDiagram({
             />
           ))}
           {nodes.map((node) => {
-            const NodeComponent = detailed && node.type === "io16" ? IO16Node : EquipmentNode;
+            const NodeComponent = detailed && node.type === "io16" ? IO16Node : node.type === "rc6" ? RubixComputeNode : node.type === "wall-sensor" ? WallSensorNode : node.type === "ethernet-switch" ? EthernetSwitchNode : node.type === "server" ? ServerNode : EquipmentNode;
             return (
             <NodeComponent
               key={node.id}

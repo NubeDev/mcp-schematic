@@ -12,6 +12,7 @@ import {
 import { Canvas } from "./components/Canvas";
 import { NodeList } from "./components/panels/NodeList";
 import { NodeDetails } from "./components/panels/NodeDetails";
+import { CableDetails } from "./components/panels/CableDetails";
 import { ZonesPanel } from "./components/panels/ZonesPanel";
 import { DiagramsPanel } from "./components/panels/DiagramsPanel";
 import { ExportPdfDialog } from "./components/pdf/ExportPdfDialog";
@@ -42,6 +43,9 @@ const DEFAULT_PORTS: Record<NodeType, Port[]> = {
   actuator:   [{ id: "comm", label: "Output", side: "top", offset: 0.5, kind: "io" }],
   io16:       [{ id: "rs485-1", label: "RS485", side: "left", offset: 0.4, kind: "rs485" }, { id: "rs485-2", label: "RS485", side: "right", offset: 0.4, kind: "rs485" }, { id: "eth", label: "ETH", side: "left", offset: 0.55, kind: "ethernet" }],
   rc6:        [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.2, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.4, kind: "ethernet" }, { id: "rs485-1", label: "485-1", side: "bottom", offset: 0.6, kind: "rs485" }, { id: "rs485-2", label: "485-2", side: "bottom", offset: 0.8, kind: "rs485" }, { id: "sb1", label: "SB-1", side: "top", offset: 0.3, kind: "rs485" }, { id: "sb2", label: "SB-2", side: "top", offset: 0.7, kind: "rs485" }],
+  "wall-sensor":     [{ id: "comm", label: "Comm", side: "top", offset: 0.5, kind: "rs485" }],
+  "ethernet-switch": [{ id: "uplink", label: "Uplink", side: "top", offset: 0.5, kind: "ethernet" }, { id: "p1", label: "Port 1", side: "bottom", offset: 0.15, kind: "ethernet" }, { id: "p2", label: "Port 2", side: "bottom", offset: 0.35, kind: "ethernet" }, { id: "p3", label: "Port 3", side: "bottom", offset: 0.55, kind: "ethernet" }, { id: "p4", label: "Port 4", side: "bottom", offset: 0.75, kind: "ethernet" }],
+  "server":          [{ id: "eth1", label: "ETH 1", side: "bottom", offset: 0.3, kind: "ethernet" }, { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.7, kind: "ethernet" }],
 };
 
 let _addCounter = 0;
@@ -121,10 +125,12 @@ export default function App() {
     deleteNode,
     addCable,
     deleteCable,
+    updateCable,
   } = useDiagramApi(urlDiagramId);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [selectedCableId, setSelectedCableId] = useState<string | null>(null);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [dark, setDark] = useState(true);
@@ -168,6 +174,9 @@ export default function App() {
   useEffect(() => { setSelectedIds(new Set()); setSelectedZoneId(null); }, [activeId]);
 
   const selectedNode = nodes.find((n) => n.id === selectedId);
+  const selectedCable = cables.find((c) => c.id === selectedCableId);
+  /** When set, user is picking a new port to reconnect one end of a cable. */
+  const [reconnecting, setReconnecting] = useState<{ cableId: string; end: "from" | "to" } | null>(null);
 
   return (
     <div className={cn(dark && "dark", "h-full w-full")}>
@@ -309,6 +318,16 @@ export default function App() {
                 onNodeDragEnd={updateNodePosition}
                 onAddCable={(from, to) => addCable({ from, to, protocol: "bacnet-ip" })}
                 onDeleteCable={deleteCable}
+                onUpdateCableWaypoints={(id, waypoints) => updateCable(id, { waypoints })}
+                selectedCableId={selectedCableId}
+                onSelectCable={setSelectedCableId}
+                reconnecting={reconnecting}
+                onReconnectPort={async (cableId, end, nodeId, portId) => {
+                  if (nodeId && portId) {
+                    await updateCable(cableId, { [end]: { nodeId, portId } });
+                  }
+                  setReconnecting(null);
+                }}
               />
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -319,7 +338,29 @@ export default function App() {
 
           {rightOpen && (
             <aside className="flex w-[280px] shrink-0 flex-col border-l border-border/60 bg-sidebar text-sidebar-foreground">
-              <NodeDetails node={selectedNode} onDelete={(id) => { console.log("[App] Delete node", id); deleteNode(id); setSelectedIds(new Set()); }} onUpdate={updateNode} />
+              {selectedCable ? (
+                <CableDetails
+                  cable={selectedCable}
+                  nodes={nodes}
+                  onDelete={(id) => {
+                    deleteCable(id);
+                    setSelectedCableId(null);
+                  }}
+                  onUpdate={updateCable}
+                  onReconnect={(cableId, end) => {
+                    setReconnecting({ cableId, end });
+                  }}
+                />
+              ) : (
+                <NodeDetails
+                  node={selectedNode}
+                  cables={cables}
+                  nodes={nodes}
+                  onDelete={(id) => { console.log("[App] Delete node", id); deleteNode(id); setSelectedIds(new Set()); }}
+                  onUpdate={updateNode}
+                  onSelectCable={(id) => { setSelectedCableId(id); setSelectedIds(new Set()); }}
+                />
+              )}
             </aside>
           )}
         </div>

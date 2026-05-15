@@ -5,6 +5,7 @@ import {
   Router as RouterIcon,
   Network,
   Thermometer,
+  ThermometerSun,
   Settings2,
   Snowflake,
   Wind,
@@ -12,6 +13,8 @@ import {
   Search,
   ChevronRight,
   Plus,
+  Cable,
+  HardDrive,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { BmsNode, NodeType } from "../../types";
@@ -19,17 +22,20 @@ import { NODE_TYPE_LABEL, STATUS_COLOR } from "../../types";
 import { cn } from "@/lib/utils";
 
 const TYPE_ICONS: Record<NodeType, LucideIcon> = {
-  controller: Cpu,
-  panel:      Server,
-  switch:     Network,
-  router:     RouterIcon,
-  sensor:     Thermometer,
-  actuator:   Settings2,
-  chiller:    Snowflake,
-  ahu:        Wind,
-  vav:        Gauge,
-  io16:       Cpu,
-  rc6:        Cpu,
+  controller:        Cpu,
+  panel:             Server,
+  switch:            Network,
+  router:            RouterIcon,
+  sensor:            Thermometer,
+  actuator:          Settings2,
+  chiller:           Snowflake,
+  ahu:               Wind,
+  vav:               Gauge,
+  io16:              Cpu,
+  rc6:               Cpu,
+  "wall-sensor":     ThermometerSun,
+  "ethernet-switch": Cable,
+  "server":          HardDrive,
 };
 
 interface Props {
@@ -44,7 +50,8 @@ function group(nodes: BmsNode[]): Array<[NodeType, BmsNode[]]> {
   const order: NodeType[] = [
     "panel", "switch", "router", "controller",
     "ahu", "vav", "chiller",
-    "sensor", "actuator", "io16",
+    "sensor", "actuator", "io16", "rc6",
+    "wall-sensor", "ethernet-switch", "server",
   ];
   const map = new Map<NodeType, BmsNode[]>();
   for (const n of nodes) {
@@ -95,6 +102,7 @@ export function NodeList({ nodes, selectedId, onSelect, onAddNode }: Props) {
                   {([
                     "panel", "switch", "router", "controller",
                     "ahu", "vav", "chiller", "sensor", "actuator", "io16", "rc6",
+                    "wall-sensor", "ethernet-switch", "server",
                   ] as NodeType[]).map((t) => {
                     const Icon = TYPE_ICONS[t];
                     return (

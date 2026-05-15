@@ -268,6 +268,7 @@ impl BmsMcpServer {
             to: CableEndpoint { node_id: to_node_id, port_id: to_port_id },
             protocol,
             label,
+            waypoints: None,
         };
         let mut state = self.state.write().unwrap();
         match state.active_mut() {

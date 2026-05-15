@@ -146,6 +146,17 @@ export function useDiagramApi(initialId?: string, pollInterval = 2000) {
     await fetchDiagram();
   }, [fetchDiagram]);
 
+  const updateCable = useCallback(async (id: string, patch: Partial<Cable>) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/cables/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) await fetchDiagram();
+    } catch { /* silent */ }
+  }, [fetchDiagram]);
+
   const updateZoneLines = useCallback(async (zoneLines: ZoneLine[]) => {
     // Optimistically update local state, then persist via PUT.
     setDiagram((prev) => prev ? { ...prev, zoneLines } : prev);
@@ -210,6 +221,7 @@ export function useDiagramApi(initialId?: string, pollInterval = 2000) {
     deleteNode,
     addCable,
     deleteCable,
+    updateCable,
     updateZoneLines,
     createDiagram,
     switchDiagram,

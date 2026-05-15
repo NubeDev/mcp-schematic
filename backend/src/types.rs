@@ -38,6 +38,12 @@ pub struct CableEndpoint {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Waypoint {
+    pub x: f64,
+    pub y: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Cable {
     pub id: String,
     pub from: CableEndpoint,
@@ -45,6 +51,8 @@ pub struct Cable {
     pub protocol: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waypoints: Option<Vec<Waypoint>>,
 }
 
 /// Guideline drawn across the canvas to delimit a region — typically a

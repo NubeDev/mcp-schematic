@@ -137,6 +137,35 @@ pub fn component_catalog() -> Vec<ComponentDef> {
             ],
             supported_protocols: vec!["bacnet-ip", "bacnet-mstp", "modbus"],
         },
+        ComponentDef {
+            node_type: "wall-sensor", label: "Wall Sensor", monogram: "WS", accent: "#a3e635",
+            width: 120, height: 140,
+            default_ports: vec![
+                DefaultPort { id: "comm", label: "Comm", side: "top", offset: 0.5, kind: "rs485" },
+            ],
+            supported_protocols: vec!["bacnet-mstp", "modbus"],
+        },
+        ComponentDef {
+            node_type: "ethernet-switch", label: "Ethernet Switch", monogram: "ESW", accent: "#6366f1",
+            width: 300, height: 110,
+            default_ports: vec![
+                DefaultPort { id: "uplink", label: "Uplink", side: "top", offset: 0.5, kind: "ethernet" },
+                DefaultPort { id: "p1", label: "Port 1", side: "bottom", offset: 0.15, kind: "ethernet" },
+                DefaultPort { id: "p2", label: "Port 2", side: "bottom", offset: 0.35, kind: "ethernet" },
+                DefaultPort { id: "p3", label: "Port 3", side: "bottom", offset: 0.55, kind: "ethernet" },
+                DefaultPort { id: "p4", label: "Port 4", side: "bottom", offset: 0.75, kind: "ethernet" },
+            ],
+            supported_protocols: vec!["bacnet-ip", "ethernet"],
+        },
+        ComponentDef {
+            node_type: "server", label: "Server", monogram: "SVR", accent: "#0ea5e9",
+            width: 160, height: 260,
+            default_ports: vec![
+                DefaultPort { id: "eth1", label: "ETH 1", side: "bottom", offset: 0.3, kind: "ethernet" },
+                DefaultPort { id: "eth2", label: "ETH 2", side: "bottom", offset: 0.7, kind: "ethernet" },
+            ],
+            supported_protocols: vec!["bacnet-ip", "ethernet"],
+        },
     ]
 }
 

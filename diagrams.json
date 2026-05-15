@@ -4,8 +4,572 @@
     "8b59dc26-ba58-4b82-ac4c-211544ea0c2a": {
       "id": "8b59dc26-ba58-4b82-ac4c-211544ea0c2a",
       "name": "Test Diagram (10 nodes)",
-      "nodes": [],
-      "cables": []
+      "nodes": [
+        {
+          "id": "14fcf766-c21e-42be-9857-7ef419ea1d51",
+          "type": "server",
+          "label": "BMS Server",
+          "x": 288.4030742557518,
+          "y": 229.70153712787587,
+          "ports": [
+            {
+              "id": "svr-eth1",
+              "label": "ETH 1",
+              "side": "bottom",
+              "offset": 0.3,
+              "kind": "ethernet"
+            },
+            {
+              "id": "svr-eth2",
+              "label": "ETH 2",
+              "side": "bottom",
+              "offset": 0.7,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "SVR-01"
+        },
+        {
+          "id": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
+          "type": "rc6",
+          "label": "RC6 Roof",
+          "x": 686.0489777728401,
+          "y": 123.20348502699667,
+          "ports": [
+            {
+              "id": "l3rc6-sb1",
+              "label": "SB-1",
+              "side": "top",
+              "offset": 0.3,
+              "kind": "rs485"
+            },
+            {
+              "id": "l3rc6-sb2",
+              "label": "SB-2",
+              "side": "top",
+              "offset": 0.7,
+              "kind": "rs485"
+            },
+            {
+              "id": "l3rc6-eth1",
+              "label": "ETH 1",
+              "side": "bottom",
+              "offset": 0.2,
+              "kind": "ethernet"
+            },
+            {
+              "id": "l3rc6-eth2",
+              "label": "ETH 2",
+              "side": "bottom",
+              "offset": 0.4,
+              "kind": "ethernet"
+            },
+            {
+              "id": "l3rc6-485-1",
+              "label": "485-1",
+              "side": "bottom",
+              "offset": 0.6,
+              "kind": "rs485"
+            },
+            {
+              "id": "l3rc6-485-2",
+              "label": "485-2",
+              "side": "bottom",
+              "offset": 0.8,
+              "kind": "rs485"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "RC6-L3"
+        },
+        {
+          "id": "8d156a33-54e4-4681-8ba6-9782239314fa",
+          "type": "rc6",
+          "label": "RC6 Level 2",
+          "x": 670.7385383231347,
+          "y": 640.8702405992175,
+          "ports": [
+            {
+              "id": "l2rc6-sb1",
+              "label": "SB-1",
+              "side": "top",
+              "offset": 0.3,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2rc6-sb2",
+              "label": "SB-2",
+              "side": "top",
+              "offset": 0.7,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2rc6-eth1",
+              "label": "ETH 1",
+              "side": "bottom",
+              "offset": 0.2,
+              "kind": "ethernet"
+            },
+            {
+              "id": "l2rc6-eth2",
+              "label": "ETH 2",
+              "side": "bottom",
+              "offset": 0.4,
+              "kind": "ethernet"
+            },
+            {
+              "id": "l2rc6-485-1",
+              "label": "485-1",
+              "side": "bottom",
+              "offset": 0.6,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2rc6-485-2",
+              "label": "485-2",
+              "side": "bottom",
+              "offset": 0.8,
+              "kind": "rs485"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "RC6-L2"
+        },
+        {
+          "id": "5d1329b6-ac27-4eec-994d-ff6346f2d543",
+          "type": "io16",
+          "label": "IO-16 L2-1",
+          "x": 100.0,
+          "y": 1150.0,
+          "ports": [
+            {
+              "id": "l2io1-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io1-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io1-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L2-1"
+        },
+        {
+          "id": "14316f51-8bb9-413c-a483-1b01a7351a92",
+          "type": "io16",
+          "label": "IO-16 L2-2",
+          "x": 500.0,
+          "y": 1150.0,
+          "ports": [
+            {
+              "id": "l2io2-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io2-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io2-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L2-2"
+        },
+        {
+          "id": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
+          "type": "io16",
+          "label": "IO-16 L2-3",
+          "x": 900.0,
+          "y": 1150.0,
+          "ports": [
+            {
+              "id": "l2io3-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io3-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io3-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L2-3"
+        },
+        {
+          "id": "24ffa3fd-2092-43b8-b2e8-5672a48af383",
+          "type": "io16",
+          "label": "IO-16 L2-4",
+          "x": 1300.0,
+          "y": 1150.0,
+          "ports": [
+            {
+              "id": "l2io4-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io4-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l2io4-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L2-4"
+        },
+        {
+          "id": "e35a9ab0-ba63-4199-a3a1-29dba377ccd7",
+          "type": "io16",
+          "label": "IO-16 L1-1",
+          "x": 100.0,
+          "y": 1650.0,
+          "ports": [
+            {
+              "id": "l1io1-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io1-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io1-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L1-1"
+        },
+        {
+          "id": "0cfca85e-617b-4266-b08a-0b77f84fd673",
+          "type": "io16",
+          "label": "IO-16 L1-2",
+          "x": 500.0,
+          "y": 1650.0,
+          "ports": [
+            {
+              "id": "l1io2-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io2-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io2-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L1-2"
+        },
+        {
+          "id": "39025428-e32d-4a13-bd5f-ce33f6f66b09",
+          "type": "io16",
+          "label": "IO-16 L1-3",
+          "x": 900.0,
+          "y": 1650.0,
+          "ports": [
+            {
+              "id": "l1io3-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io3-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io3-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L1-3"
+        },
+        {
+          "id": "1cc52a1d-288a-4aef-a10a-3f3c2a3e353a",
+          "type": "io16",
+          "label": "IO-16 L1-4",
+          "x": 1300.0,
+          "y": 1650.0,
+          "ports": [
+            {
+              "id": "l1io4-rs485-l",
+              "label": "RS485",
+              "side": "left",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io4-rs485-r",
+              "label": "RS485",
+              "side": "right",
+              "offset": 0.4,
+              "kind": "rs485"
+            },
+            {
+              "id": "l1io4-eth",
+              "label": "ETH",
+              "side": "left",
+              "offset": 0.55,
+              "kind": "ethernet"
+            }
+          ],
+          "address": "",
+          "model": "",
+          "status": "online",
+          "tag": "IO16-L1-4"
+        }
+      ],
+      "cables": [
+        {
+          "id": "1e8e71c9-1983-4713-a4ef-e931575a112a",
+          "from": {
+            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
+            "portId": "l2rc6-485-1"
+          },
+          "to": {
+            "nodeId": "5d1329b6-ac27-4eec-994d-ff6346f2d543",
+            "portId": "l2io1-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "41546ae5-952f-413f-a58a-2fc1a750fa2a",
+          "from": {
+            "nodeId": "5d1329b6-ac27-4eec-994d-ff6346f2d543",
+            "portId": "l2io1-rs485-r"
+          },
+          "to": {
+            "nodeId": "14316f51-8bb9-413c-a483-1b01a7351a92",
+            "portId": "l2io2-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "63385318-d0a0-459f-a808-b258ed34c81a",
+          "from": {
+            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
+            "portId": "l2rc6-485-2"
+          },
+          "to": {
+            "nodeId": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
+            "portId": "l2io3-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "57894147-df79-414b-9e07-4d7316822c56",
+          "from": {
+            "nodeId": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
+            "portId": "l2io3-rs485-r"
+          },
+          "to": {
+            "nodeId": "24ffa3fd-2092-43b8-b2e8-5672a48af383",
+            "portId": "l2io4-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "7cd401a3-4666-44b9-9ec0-eeffc16272c6",
+          "from": {
+            "nodeId": "5d1329b6-ac27-4eec-994d-ff6346f2d543",
+            "portId": "l2io1-eth"
+          },
+          "to": {
+            "nodeId": "e35a9ab0-ba63-4199-a3a1-29dba377ccd7",
+            "portId": "l1io1-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "2fd3f4d3-791b-4122-be29-87c9d48f1165",
+          "from": {
+            "nodeId": "14316f51-8bb9-413c-a483-1b01a7351a92",
+            "portId": "l2io2-rs485-r"
+          },
+          "to": {
+            "nodeId": "0cfca85e-617b-4266-b08a-0b77f84fd673",
+            "portId": "l1io2-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "e6d3cc64-d335-4ed4-b7f3-da9ac0f5946c",
+          "from": {
+            "nodeId": "3ecceab8-89ea-47d1-8190-d7093ea551d3",
+            "portId": "l2io3-eth"
+          },
+          "to": {
+            "nodeId": "39025428-e32d-4a13-bd5f-ce33f6f66b09",
+            "portId": "l1io3-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "79fbc559-e9a5-4421-917a-5d49588565fd",
+          "from": {
+            "nodeId": "24ffa3fd-2092-43b8-b2e8-5672a48af383",
+            "portId": "l2io4-rs485-r"
+          },
+          "to": {
+            "nodeId": "1cc52a1d-288a-4aef-a10a-3f3c2a3e353a",
+            "portId": "l1io4-rs485-l"
+          },
+          "protocol": "bacnet-mstp",
+          "label": "RS485"
+        },
+        {
+          "id": "38140f52-5d0b-475b-85d5-77cfd14d4e2f",
+          "from": {
+            "nodeId": "14fcf766-c21e-42be-9857-7ef419ea1d51",
+            "portId": "svr-eth2"
+          },
+          "to": {
+            "nodeId": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
+            "portId": "l3rc6-eth1"
+          },
+          "protocol": "bacnet-ip"
+        },
+        {
+          "id": "069d1ff6-668f-439f-b749-d7c1043876d2",
+          "from": {
+            "nodeId": "8d156a33-54e4-4681-8ba6-9782239314fa",
+            "portId": "l2rc6-sb2"
+          },
+          "to": {
+            "nodeId": "5c15b258-16a7-4662-a55a-a0ff556a84ff",
+            "portId": "l3rc6-eth1"
+          },
+          "protocol": "bacnet-ip"
+        }
+      ],
+      "zoneLines": [
+        {
+          "id": "96c9dbcb-1cd6-43e8-9437-2057494fad2d",
+          "orientation": "horizontal",
+          "position": 50.0,
+          "label": "Level 3 — Roof Plan",
+          "style": "dashed"
+        },
+        {
+          "id": "1d5ad42c-fba5-49f4-b85e-9a6bbfeda5aa",
+          "orientation": "horizontal",
+          "position": 729.7202483814317,
+          "label": "Level 2",
+          "labelOffset": 0.018954984234126903,
+          "style": "dashed"
+        },
+        {
+          "id": "5b579a7a-e051-45bf-ad85-4bbb9318a6ae",
+          "orientation": "horizontal",
+          "position": 1541.2781227519883,
+          "label": "Level 1",
+          "labelOffset": 0.016864952702380608,
+          "style": "dashed"
+        }
+      ]
     }
   }
 }

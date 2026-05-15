@@ -29,7 +29,10 @@ export type NodeType =
   | "ahu"
   | "vav"
   | "io16"
-  | "rc6";
+  | "rc6"
+  | "wall-sensor"
+  | "ethernet-switch"
+  | "server";
 
 export type DeviceStatus = "online" | "alarm" | "offline" | "maintenance";
 
@@ -68,6 +71,8 @@ export interface Cable {
   to: { nodeId: string; portId: string };
   protocol: Protocol;
   label?: string;
+  /** User-placed waypoints that override the auto-router between segments. */
+  waypoints?: { x: number; y: number }[];
 }
 
 export type ZoneOrientation = "horizontal" | "vertical";
@@ -161,8 +166,11 @@ export const NODE_SIZES: Record<NodeType, { w: number; h: number }> = {
   vav:        { w: 160, h: 96 },
   sensor:     { w: 160, h: 80 },
   actuator:   { w: 160, h: 80 },
-  io16:       { w: 220, h: 320 },
-  rc6:        { w: 250, h: 280 },
+  io16:              { w: 220, h: 320 },
+  rc6:               { w: 250, h: 280 },
+  "wall-sensor":     { w: 120, h: 140 },
+  "ethernet-switch": { w: 300, h: 110 },
+  "server":          { w: 160, h: 260 },
 };
 
 export const NODE_KIND_TAG: Record<NodeType, string> = {
@@ -175,8 +183,11 @@ export const NODE_KIND_TAG: Record<NodeType, string> = {
   chiller:    "CH",
   ahu:        "AHU",
   vav:        "VAV",
-  io16:       "IO16",
-  rc6:        "RC6",
+  io16:              "IO16",
+  rc6:               "RC6",
+  "wall-sensor":     "WS",
+  "ethernet-switch": "ESW",
+  "server":          "SVR",
 };
 
 export const NODE_TYPE_LABEL: Record<NodeType, string> = {
@@ -189,8 +200,11 @@ export const NODE_TYPE_LABEL: Record<NodeType, string> = {
   chiller:    "Chiller",
   ahu:        "Air Handler",
   vav:        "VAV Box",
-  io16:       "RUBIX iO 16",
-  rc6:        "RUBIX Compute",
+  io16:              "RUBIX iO 16",
+  rc6:               "RUBIX Compute",
+  "wall-sensor":     "Wall Sensor",
+  "ethernet-switch": "Ethernet Switch",
+  "server":          "Server",
 };
 
 /** Short monogram displayed inside the node card chip. */
@@ -204,8 +218,11 @@ export const NODE_MONOGRAM: Record<NodeType, string> = {
   chiller:    "CHL",
   ahu:        "AHU",
   vav:        "VAV",
-  io16:       "IO16",
-  rc6:        "RC6",
+  io16:              "IO16",
+  rc6:               "RC6",
+  "wall-sensor":     "WS",
+  "ethernet-switch": "ESW",
+  "server":          "SVR",
 };
 
 /** Accent colour used for the left stripe + selection ring per node type. */
@@ -219,6 +236,9 @@ export const NODE_ACCENT: Record<NodeType, string> = {
   chiller:    "#22d3ee",
   ahu:        "#c084fc",
   vav:        "#86efac",
-  io16:       "#14b8a6",
-  rc6:        "#2ca6a1",
+  io16:              "#14b8a6",
+  rc6:               "#2ca6a1",
+  "wall-sensor":     "#a3e635",
+  "ethernet-switch": "#6366f1",
+  "server":          "#0ea5e9",
 };
